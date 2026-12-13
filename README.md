@@ -2,13 +2,18 @@
 
 中国科学院大学雁栖湖校区的三维模型。欢迎同学和校友一起补齐建筑、核对入口、修正台阶和道路高差。这个项目由社区维护，部分位置和尺寸仍为估算。
 
-**[下载单文件预览](https://github.com/Wzhongkai/UCAS-Map-3D/raw/refs/heads/main/preview.html)**　·　**[下载完整 Blender 工程](https://github.com/Wzhongkai/UCAS-Map-3D/archive/refs/heads/main.zip)**　·　[报告模型问题](https://github.com/Wzhongkai/UCAS-Map-3D/issues/new)
+**[在线浏览三维校园](https://wzhongkai.github.io/UCAS-Map-3D/preview.html)**　·　[查看高清全景图](campus.jpg)　·　[下载完整 Blender 工程](https://github.com/Wzhongkai/UCAS-Map-3D/archive/refs/heads/main.zip)　·　[报告模型问题](https://github.com/Wzhongkai/UCAS-Map-3D/issues/new)
+
+[![雁栖湖校区全景，点击进入可旋转、缩放的三维校园](campus.jpg)](https://wzhongkai.github.io/UCAS-Map-3D/preview.html)
+
+点击上图即可在线浏览，无需安装 Blender。试试在搜索栏输入「体育中心」，再点「只看此模型」，就能看到两馆之间的露天院子和天桥。
 
 ## 从哪里开始
 
 | 想做什么 | 怎么打开 |
 | --- | --- |
-| 随便逛逛 | 下载 `preview.html`，双击用浏览器打开。模型已内嵌，可离线使用。左键旋转，右键平移，滚轮缩放。 |
+| 随便逛逛 | 打开[在线三维预览](https://wzhongkai.github.io/UCAS-Map-3D/preview.html)。左键旋转，右键平移，滚轮缩放。手机上可单指旋转、双指缩放。 |
+| 离线浏览 | 解压完整工程，双击根目录中的 `preview.html`。模型已内嵌，单独保留这个文件即可离线查看。 |
 | 找到某栋楼 | 在预览页搜索中文楼名。左下角会显示模型路径，点击「只看此模型」可以隐藏周围建筑。 |
 | 查看全校布局 | 解压完整工程，保留 `models/` 与 `campus.blend` 的相对位置，再用 Blender 打开 [campus.blend](campus.blend)。 |
 | 修改一栋楼 | 直接打开 `models/` 中对应的文件，修改后保存。重新打开总布局就能看到变化。 |
