@@ -46,6 +46,8 @@
 
 | 要修改的部位 | 文件 |
 | --- | --- |
+| [果壳咖啡与二层书吧](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#guoke-cafe)在学园一北侧，移动[学园一](models/academic/college-01.blend)时会一起移动 | [guoke-cafe.blend](models/dining/guoke-cafe.blend) |
+| [怀柔生态系统综合观测研究站](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#field-station)在学园一西侧，独立于学园一和咖啡店 | [field-station.blend](models/academic/field-station.blend) |
 | 三食堂、四食堂和拱形玻璃连廊 | [canteens-03-04.blend](models/dining/canteens-03-04.blend) |
 | 科学与艺术大楼及荣誉塔 | [science-and-art.blend](models/academic/science-and-art.blend) |
 | 国际会议中心、报告厅和两座客房楼 | [conference-center.blend](models/services/conference-center.blend) |
