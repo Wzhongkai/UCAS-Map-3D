@@ -26,12 +26,28 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: 下载并校验 Blender 5.3.1
+      - name: 缓存 Blender 安装包
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender.tar.xz
+          key: blender-5.3.1-linux-x64-32949925325b
+      - name: 校验并解压 Blender 5.3.1
         working-directory: ${{ runner.temp }}
         run: |
-          curl -fsSL --retry 4 --retry-all-errors -o blender.tar.xz \
-            https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
-          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender.tar.xz' | sha256sum -c -
+          checksum=32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+          file=release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+          verify() {
+            test -s blender.tar.xz && echo "$checksum  blender.tar.xz" | sha256sum -c -
+          }
+          if ! verify; then
+            for base in https://download.blender.org https://mirror.clarkson.edu/blender https://mirrors.dotsrc.org/blender; do
+              echo "Downloading from $base"
+              if curl -fsSL --connect-timeout 15 --max-time 210 --retry 1 -o blender.tar.xz "$base/$file" && verify; then
+                break
+              fi
+            done
+            verify || { echo '所有下载源均未取得校验通过的安装包。'; exit 1; }
+          fi
           mkdir blender
           tar -xJf blender.tar.xz -C blender --strip-components=1
       - name: 从总布局和关联模型导出三维预览及全景图
