@@ -81,15 +81,15 @@ jobs:
             git push origin HEAD:main
           fi
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      # A push with GITHUB_TOKEN does not itself start a branch-based Pages build.
-      - name: 请求 GitHub Pages 构建并核对发布版本
+      # Reuse any Pages build already queued for this commit. A second request
+      # can cancel that build. Request one only if the push did not trigger it.
+      - name: 核对 Pages 发布版本，缺少构建时自动补发
         if: steps.sync.outputs.revision != ''
         env:
           GH_TOKEN: ${{ github.token }}
           REVISION: ${{ steps.sync.outputs.revision }}
         run: |
           endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
-          gh api --method POST "$endpoint"
           for attempt in {1..50}; do
             sleep 10
             read -r sha status < <(gh api "$endpoint/latest" --jq '[.commit,.status] | @tsv')
@@ -98,6 +98,9 @@ jobs:
               if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$REVISION" ]]; then
                 echo '主分支已有更新。'
                 exit 0
+              fi
+              if [[ "$attempt" == 3 ]]; then
+                gh api --method POST "$endpoint"
               fi
               continue
             fi
