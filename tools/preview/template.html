@@ -75,6 +75,7 @@ function go(item){
   pitch=.67;
   if(curr.file.endsWith('/guoke-cafe.blend')){pitch=.34;yaw=2.89}
   if(curr.file.endsWith('/field-station.blend')){pitch=.56;yaw=2.22}
+  if(curr.file.endsWith('/clock-tower.blend')){pitch=.24;yaw=-2.57}
   if(curr.file.includes('underpass')){alone=true;pitch=.85;yaw=.06}
   if(curr.file.includes('trees-'))trees=true;
  }else{center=[165,-65,0];yaw=.69;pitch=.88}
@@ -96,6 +97,7 @@ function filter(){
   extras['guoke-cafe']='果壳+咖啡 果壳咖啡书吧 学园一北侧附翼 guoke cafe';
   extras['sino-danish-center']='中丹大楼 中丹楼 中丹中心 中丹学院 中丹科教中心 sdc';
   extras['field-station']='观测站 研究站 生态站 怀柔生态系统综合观察研究站';
+  extras['clock-tower']='钟楼 明德钟楼 明德钟塔';
   if(!(item.name+' '+item.file+' '+(extras[key]||'')).toLowerCase().includes(term))continue;
   const row=document.createElement('button'),path=document.createElement('code');
   row.textContent=item.name;path.textContent=item.file;row.append(path);
