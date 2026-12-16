@@ -20,7 +20,19 @@
 
 工程使用 Blender 5.3.1 制作并验证。总布局通过链接集合（Link）放置各个模型，保留了 123 个相机标记。在时间轴切到第 92 帧查看全校，第 121 帧查看体育中心天桥，第 123 帧查看科艺楼内院。按小键盘 0 进入或退出相机视图。
 
-预览页是发布时从总布局生成的快照，采用简化材质，省略远山背景与四份参考底图。修改 Blender 文件后，网页不会自动更新。交互浏览需要支持 WebGL 2 的现代浏览器。
+预览页采用简化材质，省略远山背景与四份参考底图。交互浏览需要支持 WebGL 2 的现代浏览器。可以直接打开[中丹大楼](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#sino-danish-center)查看屋顶中庭的圆形天窗。
+
+### 合并后如何更新预览
+
+模型修改合入 `main` 后，[更新三维预览](https://github.com/Wzhongkai/UCAS-Map-3D/actions/workflows/preview.yml) 会在 GitHub 上运行 Blender，读取 `campus.blend` 和关联模型，生成并提交 `preview.html`、`campus.jpg`，再发布到 GitHub Pages。贡献者只需提交模型。新增建筑时，请同时在总布局里链接它的集合。
+
+发布需要几分钟。点击上面的工作流链接可以查看进度，维护者也可点 **Run workflow** 重新生成。修改网页请编辑 [template.html](tools/preview/template.html)，直接修改根目录的预览会在下次导出时被覆盖。
+
+本地可在仓库根目录用 Blender 5.3.1 生成同样的两个文件。
+
+```sh
+blender -b --factory-startup --disable-autoexec campus.blend --python-exit-code 1 --python tools/preview/build.py
+```
 
 ## 目录
 

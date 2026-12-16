@@ -1,0 +1,110 @@
+name: 更新三维预览
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - campus.blend
+      - 'models/**'
+      - 'tools/preview/**'
+      - .github/workflows/preview.yml
+  workflow_dispatch:
+
+concurrency:
+  group: campus-preview
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: 下载并校验 Blender 5.3.1
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 4 --retry-all-errors -o blender.tar.xz \
+            https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender.tar.xz' | sha256sum -c -
+          mkdir blender
+          tar -xJf blender.tar.xz -C blender --strip-components=1
+      - name: 从总布局和关联模型导出三维预览及全景图
+        run: |
+          "$RUNNER_TEMP/blender/blender" -b --factory-startup --disable-autoexec campus.blend \
+            --python-exit-code 1 --python tools/preview/build.py -- "$RUNNER_TEMP/export"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: |
+            ${{ runner.temp }}/export/preview.html
+            ${{ runner.temp }}/export/campus.jpg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+          path: ${{ runner.temp }}/export
+      - name: 仅提交当前模型生成的两个文件
+        id: sync
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          if ! git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- campus.blend models tools/preview .github/workflows/preview.yml; then
+            echo '模型或导出程序有更新，交给下一次构建发布。'
+            exit 0
+          fi
+          git checkout --detach FETCH_HEAD
+          for file in preview.html campus.jpg; do
+            test -s "$RUNNER_TEMP/export/$file"
+            cp "$RUNNER_TEMP/export/$file" "$file"
+          done
+          git add -- preview.html campus.jpg
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "更新三维预览和校园全景图 (${GITHUB_SHA:0:7})"
+            git push origin HEAD:main
+          fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # A push with GITHUB_TOKEN does not itself start a branch-based Pages build.
+      - name: 请求 GitHub Pages 构建并核对发布版本
+        if: steps.sync.outputs.revision != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ steps.sync.outputs.revision }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
+          gh api --method POST "$endpoint"
+          for attempt in {1..50}; do
+            sleep 10
+            read -r sha status < <(gh api "$endpoint/latest" --jq '[.commit,.status] | @tsv')
+            echo "$sha $status"
+            if [[ "$sha" != "$REVISION" ]]; then
+              if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$REVISION" ]]; then
+                echo '主分支已有更新。'
+                exit 0
+              fi
+              continue
+            fi
+            case "$status" in
+              built) exit 0 ;;
+              errored) exit 1 ;;
+            esac
+          done
+          echo '等待 Pages 发布超时。'
+          exit 1

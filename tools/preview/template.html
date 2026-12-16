@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雁栖湖校区 · 中国科学院大学 | UCAS Map 3D</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#e8ede5;color:#203c35;font:14px/1.4 "Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header,nav,.row,footer{display:flex;align-items:center}header{padding:13px 22px;gap:24px;justify-content:space-between;background:#fffef9;z-index:4;box-shadow:0 1px 10px #183a3214}
+.brand{gap:11px;flex:none}.brand svg{height:43px;width:44px}h1{font-size:20px;line-height:1.25;letter-spacing:.08em;margin:0}small{font-size:11px;letter-spacing:.12em;color:#628075}
+nav{gap:4px;overflow-x:auto;scrollbar-width:none}button,input{font:inherit;color:inherit;background:none;border:0}button{cursor:pointer;border-radius:7px;white-space:nowrap;padding:9px 13px;font-weight:550}
+button:hover{background:#e6ede5}button[aria-pressed=true]{background:#19473b;color:white}button:disabled{opacity:.45;cursor:auto}
+#find{position:relative;flex:0 1 245px;min-width:154px}input{width:100%;border:1px solid #d2ded4;background:#f5f7f2;border-radius:9px;padding:10px 28px 10px 34px}#find>svg{position:absolute;left:10px;top:12px;pointer-events:none}
+#results{position:absolute;right:0;top:46px;width:min(350px,88vw);background:white;box-shadow:0 10px 36px #10292230;border:1px solid #d5ddd8;padding:6px;max-height:55vh;overflow:auto;border-radius:10px}
+#results button{display:block;text-align:left;width:100%}#results code{display:block;font-size:11px;color:#657973;font-weight:400}#results p{margin:10px}
+main{flex:1;min-height:0;position:relative;isolation:isolate}canvas,#fallback{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#fallback{object-fit:contain;cursor:auto}canvas:active{cursor:grabbing}
+.card,.controls,#bearing,#status{position:absolute;box-shadow:0 5px 24px #172e3021;border-radius:13px;background:#fffef9f5;border:1px solid #fff}
+.card{left:22px;bottom:19px;padding:15px 19px;max-width:calc(100% - 115px);min-width:225px}
+.card small{display:block;color:#98603e;font-size:10px;font-weight:700;letter-spacing:.18em}h2{font-size:21px;margin:4px 0}
+#path{font-size:12px;color:#53695d;display:block;overflow-wrap:anywhere}.card button{margin-top:12px;border:1px solid #d2ded4;font-size:13px;padding:6px 12px}
+.controls{right:22px;bottom:19px;padding:4px;display:grid;justify-items:stretch;gap:1px}.controls button{font-size:13px;padding:11px 9px}.controls .zoom{font-size:22px;line-height:1}.controls hr{border:0;border-top:1px solid #d8e0d9;width:74%;margin:0 auto}
+#bearing{width:54px;height:54px;border-radius:50%;top:20px;right:22px;padding:6px;display:grid;place-items:center}#bearing svg{width:40px;height:40px}
+#status{left:50%;top:46%;transform:translate(-50%,-50%);padding:14px 22px;text-align:center}footer{justify-content:space-between;font-size:12px;color:#466359;gap:15px;background:#fffef9;padding:8px 22px}a{color:inherit}footer span:last-child{margin-left:auto} [hidden]{display:none!important}
+@media(max-width:1150px){header{flex-wrap:wrap;gap:10px;padding:10px 16px}nav{order:3;width:100%;gap:3px}nav button{padding:7px 12px}}
+@media(max-width:650px){#find{flex:1;min-width:130px}.brand{gap:7px}.brand svg{width:34px;height:34px}h1{font-size:16px}small{font-size:9px}header{gap:8px;padding:10px}.card{left:10px;bottom:10px;padding:11px;min-width:0;max-width:calc(100% - 86px)}h2{font-size:16px}#path{font-size:10px}.controls{right:10px;bottom:10px}.controls button{padding:9px 7px}#bearing{top:10px;right:10px}footer{padding:6px 10px;font-size:10px}footer .help{display:none}input{font-size:13px;padding-right:10px}nav button{padding:7px 10px;font-size:13px}}
+</style></head>
+<body>
+<header>
+<div class="row brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#184637"/><g fill="none" stroke="#fffbea" stroke-width="2" stroke-linecap="round"><path d="M7 26 16 17 23 23 33 12 41 22" opacity=".6"/><path d="M7 30Q24 19 41 30M7 33H41M13 28V33M20 26V33M28 26V33M35 28V33M14 38H34"/></g><circle cx="13" cy="12" r="3" fill="#e5aa66"/></svg>
+<div><h1>雁栖湖校区</h1><small>UCAS &nbsp; / &nbsp; MAP 3D</small></div></div>
+<nav aria-label="常用视角" id="quick"></nav>
+<div id="find"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7.5" cy="7.5" r="5.8"/><path d="m12 12 5 5"/></svg><input type="search" placeholder="搜索楼名或文件名" aria-label="搜索楼名或文件名" id="search" autocomplete="off"><div id="results" hidden></div></div>
+</header>
+<main>
+<canvas id="map" aria-label="雁栖湖校园三维模型"></canvas><img id="fallback" hidden alt="校园渲染全景">
+<section class="card"><small id="kind">中国科学院大学</small><h2 id="title">全校总览</h2><code id="path">campus.blend</code>
+<div><button id="isolate" hidden>只看此模型</button> <button id="home" hidden>回到全校</button></div></section>
+<button id="bearing" title="恢复正北方向" aria-label="恢复正北方向"><svg viewBox="0 0 40 40"><text x="20" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#24463d">N</text><path d="M20 12 13 29 20 26 27 29Z" fill="#b65536"/><path d="M20 26 13 29 20 36 27 29Z" fill="#b7c5bd"/></svg></button>
+<div class="controls"><button id="plus" class="zoom" aria-label="放大">+</button><button id="minus" class="zoom" aria-label="缩小">−</button><hr><button id="vertical">俯视</button><button id="trees">隐藏树列</button></div>
+<div id="status" role="status">正在载入校园模型…</div>
+</main>
+<footer><span class="help">左键旋转　右键平移　滚轮缩放　双击定位</span><span>校友共建 · 非官方模型　 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Copernicus DEM</span></footer>
+<script>
+'use strict';
+const data=%%DATA%%, $=id=>document.getElementById(id), canvas=$('map'), search=$('search'),results=$('results'), list=data.items;
+const quick=[['全校',''],['图书馆','library'],['教一','teaching-01'],['国科大桥','ucas-bridge'],['体育中心','sports-center'],['科艺楼','science-and-art'],['三四食堂','canteens-03-04'],['果壳隧道','underpass']];
+const groups={academic:'教学科研',sports:'文体场馆',housing:'宿舍公寓',dining:'餐饮',annex:'附属建筑',services:'校园服务',grounds:'场地景观',gates:'校门与围墙',landmarks:'地标',transport:'交通'};
+let curr=null,alone=false,trees=true,center=[145,-60,0],span=1600,yaw=.65,pitch=.9,draw=()=>{},pending=false;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),findFile=code=>list.find(i=>i.file.endsWith('/'+code+'.blend'));
+function paint(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
+function axes(){
+ let a=Math.sin(yaw),b=Math.cos(yaw),h=Math.sin(pitch),d=Math.cos(pitch);
+ return [[b,-a,0],[a*h,b*h,d],[a*d,b*d,-h]];
+}
+function fit(){
+ const ratio=canvas.clientWidth/canvas.clientHeight||1;
+ const [r,u]=axes();
+ const fitBox=size=>Math.max(size.reduce((n,x,i)=>n+x*Math.abs(r[i]),0),ratio*size.reduce((n,x,i)=>n+x*Math.abs(u[i]),0));
+ if(curr){span=Math.max(12,fitBox(curr.size)*1.32)}
+ else span=Math.max(1490,1120*ratio);
+}
+function updateUI(){
+ $('title').textContent=curr?curr.name:'全校总览';
+ $('kind').textContent=curr?groups[curr.file.split('/')[1]]:'中国科学院大学';
+ $('path').textContent=curr?curr.file:'campus.blend';
+ $('isolate').hidden=$('home').hidden=!curr;
+ $('isolate').textContent=alone?'显示周围环境':'只看此模型';
+ $('isolate').setAttribute('aria-pressed',String(alone));
+ for(const btn of $('quick').children)btn.setAttribute('aria-pressed',String(curr?curr.file.endsWith('/'+btn.dataset.code+'.blend'):!btn.dataset.code));
+ $('trees').textContent=trees?'隐藏树列':'显示树列';$('trees').disabled=alone;
+ $('vertical').textContent=pitch>1.56?'斜视':'俯视';paint()
+}
+function go(item){
+ curr=item||null;alone=false;
+ if(curr){
+  center=curr.origin.map((v,i)=>v+curr.size[i]*.5);
+  yaw=curr.file.includes('science-and-art')?1.06:curr.file.includes('sports-center')?-1.17:curr.file.includes('teaching-01.')?2.87:-.52;
+  pitch=.67;
+  if(curr.file.endsWith('/guoke-cafe.blend')){pitch=.34;yaw=2.89}
+  if(curr.file.endsWith('/field-station.blend')){pitch=.56;yaw=2.22}
+  if(curr.file.includes('underpass')){alone=true;pitch=.85;yaw=.06}
+  if(curr.file.includes('trees-'))trees=true;
+ }else{center=[165,-65,0];yaw=.69;pitch=.88}
+ fit();updateUI();results.hidden=true;search.value='';search.blur()
+ if(location.protocol==='https:'||location.protocol==='http:'){
+  const anchor=curr?'#'+curr.file.split('/').pop().replace('.blend',''):'';
+  if(location.hash!==anchor)history.replaceState(null,'',location.pathname+location.search+anchor)
+ }
+}
+for(const [label,code] of quick){
+ const b=document.createElement('button');b.textContent=label;b.dataset.code=code;
+ b.onclick=()=>go(code?findFile(code):null);$('quick').append(b)
+}
+function filter(){
+ const term=search.value.toLowerCase().trim();results.replaceChildren();
+ for(const item of list){
+  const extras={'canteens-03-04':'三食堂 四食堂','science-and-art':'科艺楼 科学与艺术大厦','teaching-01':'一教 教学楼一','teaching-03':'三教','teaching-02':'二教','auditorium':'报告厅','underpass':'地下通道','post-bridge':'快递站','sports-center':'游泳池'};
+  const key=item.file.split('/').pop().split('.')[0];
+  extras['guoke-cafe']='果壳+咖啡 果壳咖啡书吧 学园一北侧附翼 guoke cafe';
+  extras['sino-danish-center']='中丹大楼 中丹楼 中丹中心 中丹学院 中丹科教中心 sdc';
+  extras['field-station']='观测站 研究站 生态站 怀柔生态系统综合观察研究站';
+  if(!(item.name+' '+item.file+' '+(extras[key]||'')).toLowerCase().includes(term))continue;
+  const row=document.createElement('button'),path=document.createElement('code');
+  row.textContent=item.name;path.textContent=item.file;row.append(path);
+  row.onclick=()=>go(item);results.append(row)
+ }
+ if(!results.childElementCount){let p=document.createElement('p');p.textContent='没有匹配的模型，换个关键词试试。';results.append(p)}
+ results.hidden=false;
+}
+search.oninput=search.onfocus=filter;
+search.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape'){results.hidden=true;search.blur()}};
+document.addEventListener('pointerdown',e=>{if(!$('find').contains(e.target))results.hidden=true});
+$('home').onclick=()=>go(null);$('isolate').onclick=()=>{alone=!alone;updateUI()};
+$('trees').onclick=()=>{trees=!trees;updateUI()};
+$('vertical').onclick=()=>{pitch=pitch>1.56?.78:Math.PI/2;updateUI()};
+$('bearing').onclick=()=>{yaw=0;paint()};
+function pan(dx,dy){
+ let k=span/canvas.clientWidth,s=Math.sin(yaw),c=Math.cos(yaw),f=dy/Math.max(.25,Math.sin(pitch));
+ center[0]+=k*(-dx*c+f*s);center[1]+=k*(dx*s+f*c)
+}
+function zoom(r,x=0,y=0){
+ const before=span;
+ span=clamp(span*r,4,6000);pan(x*(1-before/span),y*(1-before/span));paint()
+}
+$('plus').onclick=()=>zoom(.72);$('minus').onclick=()=>zoom(1.39);
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.0015,-.55,.55)),e.offsetX-canvas.clientWidth/2,e.offsetY-canvas.clientHeight/2)};
+canvas.ondblclick=e=>{pan(canvas.clientWidth/2-e.offsetX,canvas.clientHeight/2-e.offsetY);zoom(.52)};
+let fingers=new Map();
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onpointermove=e=>{
+ let pt=fingers.get(e.pointerId);if(!pt)return;
+ let dx=e.clientX-pt[0],dy=e.clientY-pt[1];
+ if(fingers.size>1){
+   const other=[...fingers.values()].find(x=>x!==pt);
+   let r=Math.hypot(other[0]-pt[0],other[1]-pt[1])/Math.max(Math.hypot(other[0]-e.clientX,other[1]-e.clientY),1);
+   zoom(clamp(r,.5,2));pan(dx/2,dy/2)
+ }else if(e.buttons>1||e.shiftKey)pan(dx,dy);
+ else{yaw+=dx*.006;pitch=clamp(pitch+dy*.006,.08,Math.PI/2);$('vertical').textContent=pitch>1.56?'斜视':'俯视'}
+ fingers.set(e.pointerId,[e.clientX,e.clientY]);paint()
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
+window.onresize=()=>{fit();paint()};
+
+async function boot(){
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
+ if(!gl)throw Error('WebGL 2');
+ const prog=gl.createProgram();
+ function shader(t,src){let s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
+ shader(gl.VERTEX_SHADER,`#version 300 es
+ precision highp float;
+ layout(location=0) in uvec4 a;
+ uniform vec3 origin,extent,target,across,up,depth;
+ out vec3 color;out vec3 point;
+ void main(){
+   point=(origin-target)+extent*(vec3(a.xyz)/65535.);
+   uint bits=a.w;
+   color=vec3(float(bits>>11u)/31.,float((bits>>5u)&63u)/63.,float(bits&31u)/31.);
+   gl_Position=vec4(dot(point,across),dot(point,up),dot(point,depth),1.);
+ }`);
+ shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 color;in vec3 point;out vec4 pixel;
+ void main(){
+   vec3 normal=normalize(cross(dFdx(point),dFdy(point)));
+   float light=.695+.145*normal.z+.30*max(dot(normal,normalize(vec3(-.44,-.37,.81))),0.);
+   vec3 rgb=color*light*vec3(1.035,1.,.96);
+   pixel=vec4(rgb,1.);
+ }`);
+ gl.linkProgram(prog);
+ if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+ gl.useProgram(prog);
+ const loc=Object.fromEntries(['origin','extent','target','across','up','depth'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ const text=$('payload').textContent.trim();
+ const bin=atob(text),bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ const raw=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+ const {nv,nf}=data;
+ if(raw.length!==nv*8+nf*4)throw Error('文件不完整');
+ let v=new Uint8Array(nv*8),index=new Uint32Array(nf),src=0,idx=new Uint8Array(index.buffer);
+ for(let b=0;b<8;b++)for(let n=b;n<v.length;n+=8)v[n]=raw[src++];
+ for(let b=0;b<4;b++)for(let n=b;n<idx.length;n+=4)idx[n]=raw[src++];
+ for(let n=1;n<nf;n++)index[n]+=index[n-1];
+ const mesh=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribIPointer(0,4,gl.UNSIGNED_SHORT,8,0);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+ gl.enable(gl.DEPTH_TEST);gl.clearColor(.852,.889,.873,1.);
+ draw=()=>{
+  let w=canvas.clientWidth,h=canvas.clientHeight,px=Math.min(devicePixelRatio||1,1.65);
+  if(!w||!h)return;
+  if(canvas.width!==Math.round(w*px)||canvas.height!==Math.round(h*px)){canvas.width=Math.round(w*px);canvas.height=Math.round(h*px)}
+  gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const [r,u,d]=axes(),t=span*h/w;
+  gl.uniform3fv(loc.target,center);gl.uniform3fv(loc.across,r.map(x=>x*2/span));gl.uniform3fv(loc.up,u.map(x=>x*2/t));gl.uniform3fv(loc.depth,d.map(x=>x/3000));
+  const windows=[];
+  for(const item of list){
+   if(alone&&item!==curr)continue;
+   if(!alone&&!trees&&item.file.includes('/trees-'))continue;
+   const {origin,size}=item;
+   const outside=(ax,width)=>Math.abs(ax.reduce((acc,a,i)=>acc+a*(origin[i]+size[i]*.5-center[i]),0))>width*.5+ax.reduce((acc,a,i)=>acc+Math.abs(a)*size[i]*.5,0);
+   if(outside(r,span)||outside(u,t))continue;
+   gl.uniform3fv(loc.origin,origin);gl.uniform3fv(loc.extent,size);
+   if(item.glazing)windows.push(item);
+   gl.drawElements(gl.TRIANGLES,item.count-(item.glazing||0),gl.UNSIGNED_INT,item.start*4)
+  }
+  if(windows.length){
+   gl.enable(gl.BLEND);gl.blendColor(0,0,0,.38);
+   gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.depthMask(false);
+   for(const item of windows){
+    gl.uniform3fv(loc.origin,item.origin);gl.uniform3fv(loc.extent,item.size);
+    gl.drawElements(gl.TRIANGLES,item.glazing,gl.UNSIGNED_INT,(item.start+item.count-item.glazing)*4)
+   }
+   gl.depthMask(true);gl.disable(gl.BLEND);
+  }
+  $('bearing').firstChild.style.transform='rotate('+Math.atan2(-Math.sin(yaw),Math.cos(yaw)*Math.sin(pitch))+'rad)';
+ };
+ const fromAddress=()=>go(findFile(location.hash.slice(1))||null);
+ window.addEventListener('hashchange',fromAddress);fromAddress();$('status').hidden=true
+}
+window.addEventListener('DOMContentLoaded',()=>boot().catch(err=>{
+ console.error(err);canvas.hidden=true;$('fallback').src='data:image/jpeg;base64,%%POSTER%%';$('fallback').hidden=false;
+ $('quick').hidden=$('find').hidden=$('bearing').hidden=document.querySelector('.controls').hidden=true;
+ $('status').hidden=true;document.querySelector('.help').textContent='当前浏览器仅显示全景图。请使用支持 WebGL 2 的浏览器打开。';
+ $('path').textContent='静态全景 · 交互预览需 WebGL 2';
+}));
+</script>
+<script id="payload" type="application/octet-stream">%%PACKED%%</script>
+</body></html>
