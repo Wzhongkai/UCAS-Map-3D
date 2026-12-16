@@ -12,7 +12,7 @@
 
 | 想做什么 | 怎么打开 |
 | --- | --- |
-| 随便逛逛 | 打开[在线三维预览](https://wzhongkai.github.io/UCAS-Map-3D/preview.html)。左键旋转，右键平移，滚轮缩放。手机上可单指旋转、双指缩放。 |
+| 随便逛逛 | 打开[在线三维预览](https://wzhongkai.github.io/UCAS-Map-3D/preview.html)。先选地点，再选择「人物」步行或「摄像机」飞行。 |
 | 离线浏览 | 解压完整工程，双击根目录中的 `preview.html`。模型已内嵌，单独保留这个文件即可离线查看。 |
 | 找到某栋楼 | 在预览页搜索中文楼名。左下角会显示模型路径，点击「只看此模型」可以隐藏周围建筑。 |
 | 查看全校布局 | 解压完整工程，保留 `models/` 与 `campus.blend` 的相对位置，再用 Blender 打开 [campus.blend](campus.blend)。 |
@@ -22,11 +22,28 @@
 
 预览页采用简化材质，省略远山背景与四份参考底图。交互浏览需要支持 WebGL 2 的现代浏览器。可以直接打开[中丹大楼](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#sino-danish-center)查看屋顶中庭的圆形天窗。
 
+### 如何漫游和拍照
+
+| 视角 | 操作 |
+| --- | --- |
+| 1 · 总览 | 左键旋转，右键平移，滚轮缩放。手机上可单指旋转、双指缩放。 |
+| 2 · 摄像机 | WASD 自由飞行，空格或 E 上升，Q 下降，按住 Shift 加速。 |
+| 3 · 人物 | WASD 前后左右移动，空格跳跃，按住 Shift 奔跑。可走上[教一北院台阶](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-01)，也可沿[国科大桥](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#ucas-bridge)过桥。 |
+
+漫游时点击画面后移动鼠标环视，Esc 释放鼠标，也可以直接拖动。V 在人物与摄像机之间切换，R 回到出发点。手机上用左侧摇杆移动，滑动右侧画面转向。人物模式根据模型表面判断地面、台阶和墙体，树列不参与碰撞。部分建筑只有外立面，卡住时可用 R 复位。
+
+**用实景照片帮助修正模型**
+
+1. 搜索建筑，调整到与实景相近的角度。按 P 或点「拍照」即可截取没有控件的模型画面。可以单独下载截图，或复制机位链接分享构图。
+2. 选「添加实景照片」，检查两张图。选图与拼图在浏览器本地完成。可以直接下载对照图，不必公开。
+3. 如需反馈，请先遮挡人脸、车牌等隐私信息，确认有权公开照片。勾选确认后点「复制对照图并打开 Issue」。登录 GitHub 后，在正文按 Ctrl+V 或 ⌘V 粘贴图片。如果浏览器不允许复制，请拖入下载的对照图。
+4. 确认图片预览、机位链接和观察方向，补充需要修正的地方，再提交公开的 Issue。机位链接只记录模型中的视角参数，页面会加载最新模型。请保留对照图以便核对修改前的效果。
+
 ### 合并后如何更新预览
 
 模型修改合入 `main` 后，[更新三维预览](https://github.com/Wzhongkai/UCAS-Map-3D/actions/workflows/preview.yml) 会在 GitHub 上运行 Blender，读取 `campus.blend` 和关联模型，生成并提交 `preview.html`、`campus.jpg`，再发布到 GitHub Pages。贡献者只需提交模型。新增建筑时，请同时在总布局里链接它的集合。
 
-发布需要几分钟。点击上面的工作流链接可以查看进度，维护者也可点 **Run workflow** 重新生成。修改网页请编辑 [template.html](tools/preview/template.html)，直接修改根目录的预览会在下次导出时被覆盖。
+发布需要几分钟。点击上面的工作流链接可以查看进度，维护者也可点 **Run workflow** 重新生成。修改网页请编辑 [tools/preview](tools/preview/) 下的模板和脚本，导出时会将它们内嵌到一个 HTML 文件中。直接修改根目录的预览会在下次导出时被覆盖。
 
 本地可在仓库根目录用 Blender 5.3.1 生成同样的两个文件。
 

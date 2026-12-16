@@ -20,6 +20,38 @@ main{flex:1;min-height:0;position:relative;isolation:isolate}canvas,#fallback{di
 #status{left:50%;top:46%;transform:translate(-50%,-50%);padding:14px 22px;text-align:center}footer{justify-content:space-between;font-size:12px;color:#466359;gap:15px;background:#fffef9;padding:8px 22px}a{color:inherit}footer span:last-child{margin-left:auto} [hidden]{display:none!important}
 @media(max-width:1150px){header{flex-wrap:wrap;gap:10px;padding:10px 16px}nav{order:3;width:100%;gap:3px}nav button{padding:7px 12px}}
 @media(max-width:650px){#find{flex:1;min-width:130px}.brand{gap:7px}.brand svg{width:34px;height:34px}h1{font-size:16px}small{font-size:9px}header{gap:8px;padding:10px}.card{left:10px;bottom:10px;padding:11px;min-width:0;max-width:calc(100% - 86px)}h2{font-size:16px}#path{font-size:10px}.controls{right:10px;bottom:10px}.controls button{padding:9px 7px}#bearing{top:10px;right:10px}footer{padding:6px 10px;font-size:10px}footer .help{display:none}input{font-size:13px;padding-right:10px}nav button{padding:7px 10px;font-size:13px}}
+#modes,#photo,#roamInfo,.touchBtn,#stick{position:absolute;border:1px solid #ffffffb0;box-shadow:0 3px 16px #12322c21;background:#fffef9f5;border-radius:12px}
+#modes{display:flex;padding:4px;gap:2px;top:18px;left:22px}#modes button,#photo,#roamInfo{display:flex;align-items:center;gap:7px}
+#modes button{font-size:13px;padding:8px 13px}#modes svg,#photo svg,#reset svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#photo{right:90px;top:23px;padding:10px 14px;background:#19473b;color:white}#photo:hover{background:#27624f}
+#roamInfo{left:22px;bottom:19px;padding:6px 7px 6px 14px;font-size:13px}#lookTip{color:#476a5f;padding:5px 7px;font-weight:400}#reset{display:flex;padding:6px}
+#aim{position:absolute;top:50%;left:50%;width:5px;height:5px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 1px 1.4px #0d292582;background:white;pointer-events:none}
+body.roaming .controls,body.roaming .card,body:not(.roaming) #roamInfo,body:not(.roaming) #aim,#touch{display:none}
+#map:focus{outline:none}body.roaming canvas{cursor:crosshair}#map{user-select:none}
+#touch>*{touch-action:none;user-select:none;-webkit-user-select:none}
+#stick{bottom:24px;left:22px;width:108px;height:108px;display:grid;place-items:center;background:#193b3450;border-radius:50%;border:2px solid #ffffff96}
+#stick i{width:44px;height:44px;border-radius:50%;background:#fffefaec;box-shadow:0 2px 6px #0002;pointer-events:none}
+.touchBtn{bottom:30px;right:22px;width:62px;height:62px;padding:4px;border-radius:50%}.touchBtn:active{background:#19473b;color:#fff}#sink{right:98px}
+@media(pointer:coarse),(max-width:700px){
+ body.roaming #touch{display:block}#roamInfo{bottom:6px;left:50%;transform:translateX(-50%);max-width:49%;padding:3px 5px 3px 10px;font-size:11px}#lookTip{display:none}#departure{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #stick{bottom:50px}.touchBtn{bottom:68px}
+ #modes{top:9px;left:9px;gap:0;padding:3px}#modes button{padding:7px 9px;font-size:12px;gap:4px}#modes svg{width:15px;height:15px}
+ #photo{top:10px;right:59px;padding:9px}#photo span{display:none}#bearing{width:40px;height:40px;top:9px;right:9px;padding:3px}#bearing svg{width:32px;height:32px}
+}
+@media(max-width:360px){#modes svg{display:none}}
+@media(max-height:520px){header{padding:5px 10px}nav,footer{display:none}.card{bottom:8px;padding:8px 12px}.card small,#path{display:none}.card button{margin-top:2px}.controls button{padding:5px 9px}.controls{bottom:8px}}
+dialog{width:min(900px,94vw);max-height:92dvh;border:1px solid #e4eae3;border-radius:19px;color:#203c35;background:#fffefa;padding:20px 24px;box-shadow:0 20px 80px #0a241f38;overscroll-behavior:contain}
+dialog::backdrop{background:#10251fd1}dialog h2{margin:0}dialog .row{gap:8px;flex-wrap:wrap}dialog .topline{justify-content:space-between;margin-bottom:14px}
+#closeShot{font-size:24px;padding:3px 10px;line-height:1.2}#pair{display:grid;gap:12px}#pair.paired{grid-template-columns:1fr 1fr}#pair figure{margin:0;min-width:0;display:flex;flex-direction:column}
+#pair img{display:block;background:#e9efea;border-radius:10px;object-fit:contain;width:100%;max-height:45vh;min-height:96px;flex:1}#pair.paired img{height:clamp(130px,32vh,300px)}
+#pair figcaption{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;min-height:31px}#pair button{font-size:12px;padding:4px 7px}
+#shotMeta{margin:3px 0 14px;color:#546b62;font-size:12px;overflow-wrap:anywhere}
+dialog .action{cursor:pointer;display:inline-block;border:1px solid #cddbd1;padding:9px 13px;font-weight:600;border-radius:8px;font-size:13px;text-decoration:none;white-space:nowrap}
+dialog .action:hover{background:#edf2eb}dialog .primary,dialog .primary:hover{background:#19473b;color:#fff;border-color:#19473b}
+dialog p{font-size:13px;margin:9px 0}#submitArea{border-top:1px solid #dee6df;margin-top:14px;padding-top:4px}
+#submitArea label{display:flex;align-items:flex-start;gap:7px;font-size:13px;margin:10px 0 14px}#consent{width:auto;accent-color:#19473b}
+#notice{font-size:13px;color:#7d4924;margin:10px 0 0}#notice:empty{display:none}
+@media(max-width:620px){dialog{padding:14px;width:96vw}#pair.paired{grid-template-columns:1fr}#pair.paired img{height:22vh}dialog .action{padding:8px 9px;font-size:12px}dialog .row{gap:5px}}
 </style></head>
 <body>
 <header>
@@ -29,7 +61,16 @@ main{flex:1;min-height:0;position:relative;isolation:isolate}canvas,#fallback{di
 <div id="find"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7.5" cy="7.5" r="5.8"/><path d="m12 12 5 5"/></svg><input type="search" placeholder="搜索楼名或文件名" aria-label="搜索楼名或文件名" id="search" autocomplete="off"><div id="results" hidden></div></div>
 </header>
 <main>
-<canvas id="map" aria-label="雁栖湖校园三维模型"></canvas><img id="fallback" hidden alt="校园渲染全景">
+<canvas id="map" tabindex="0" aria-label="雁栖湖校园三维模型"></canvas><img id="fallback" hidden alt="校园渲染全景">
+<div id="modes" role="group" aria-label="视角模式" hidden>
+ <button data-mode="map" aria-pressed="true" title="地图总览 (1)"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>总览</button>
+ <button data-mode="fly" aria-pressed="false" title="摄像机模式 · 自由飞行 (2)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></svg>摄像机</button>
+ <button data-mode="walk" aria-pressed="false" title="人物模式 · 第一人称 (3)"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 12 3-4 5-1 3 5 4 1M12 8l-2 7-5 6m6-7 5 2 2 6"/></svg>人物</button>
+</div>
+<button id="photo" hidden aria-label="拍照" title="拍照并添加实景参考 (P)"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-1V8q0-2 1-2z"/><circle cx="12" cy="13" r="4"/></svg><span>拍照</span></button>
+<div id="aim" aria-hidden="true"></div>
+<div id="roamInfo"><strong id="departure"></strong><button id="lookTip"></button><button id="reset" aria-label="回到出发点" title="回到出发点 (R)"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button></div>
+<div id="touch"><div id="stick" aria-label="拖动控制移动"><i></i></div><button class="touchBtn" id="sink">下降</button><button class="touchBtn" id="rise">跳跃</button></div>
 <section class="card"><small id="kind">中国科学院大学</small><h2 id="title">全校总览</h2><code id="path">campus.blend</code>
 <div><button id="isolate" hidden>只看此模型</button> <button id="home" hidden>回到全校</button></div></section>
 <button id="bearing" title="恢复正北方向" aria-label="恢复正北方向"><svg viewBox="0 0 40 40"><text x="20" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#24463d">N</text><path d="M20 12 13 29 20 26 27 29Z" fill="#b65536"/><path d="M20 26 13 29 20 36 27 29Z" fill="#b7c5bd"/></svg></button>
@@ -37,6 +78,23 @@ main{flex:1;min-height:0;position:relative;isolation:isolate}canvas,#fallback{di
 <div id="status" role="status">正在载入校园模型…</div>
 </main>
 <footer><span class="help">左键旋转　右键平移　滚轮缩放　双击定位</span><span>校友共建 · 非官方模型　 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · Copernicus DEM</span></footer>
+<dialog id="shot" aria-labelledby="shotTitle">
+ <div class="row topline"><h2 id="shotTitle">拍摄视角</h2><button id="closeShot" aria-label="关闭照片">×</button></div>
+ <div id="pair">
+  <figure><img id="modelImage" alt="当前视角的模型截图"><figcaption>模型截图</figcaption></figure>
+  <figure id="realFig" hidden><img id="realImage" alt="本地选择的实景照片"><figcaption>实景照片<button id="removeReal">移除</button></figcaption></figure>
+ </div>
+ <div id="shotMeta"></div>
+ <div class="row"><button class="action primary" id="pickReal">＋ 添加实景照片</button><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+ <a class="action" id="saveModel" download="雁栖湖-模型截图.png">下载截图</a><button class="action" id="copyView">复制机位链接</button></div>
+ <p id="localTip">可选一张相同角度的实景照片进行对照。选图只在本机处理。</p>
+ <section id="submitArea" hidden>
+  <p>提交时会打开 GitHub Issues，自动填好机位和视角参数。登录后，在正文中粘贴对照图，补充需要修改的地方，再提交。</p>
+  <label><input type="checkbox" id="consent">我有权分享这张照片，已检查人脸、车牌等隐私信息，知道提交后图片将公开。</label>
+  <div class="row"><button id="submitPhoto" disabled class="action primary">复制对照图并打开 Issue ↗</button><a class="action" id="savePair" download="雁栖湖-实景对照.png">下载对照图</a></div>
+ </section>
+ <p id="notice" role="status"></p>
+</dialog>
 <script>
 'use strict';
 const data=%%DATA%%, $=id=>document.getElementById(id), canvas=$('map'), search=$('search'),results=$('results'), list=data.items;
@@ -67,7 +125,10 @@ function updateUI(){
  $('trees').textContent=trees?'隐藏树列':'显示树列';$('trees').disabled=alone;
  $('vertical').textContent=pitch>1.56?'斜视':'俯视';paint()
 }
-function go(item){
+function go(item,forceMap=false,keepHash=false){
+ const previous = forceMap || !item ? 'map' : mode;
+ if(mode!=='map')unlock();
+ mode='map';mapMoved=false;poseFrame=0;replay=false;
  curr=item||null;alone=false;
  if(curr){
   center=curr.origin.map((v,i)=>v+curr.size[i]*.5);
@@ -79,8 +140,9 @@ function go(item){
   if(curr.file.includes('underpass')){alone=true;pitch=.85;yaw=.06}
   if(curr.file.includes('trees-'))trees=true;
  }else{center=[165,-65,0];yaw=.69;pitch=.88}
- fit();updateUI();results.hidden=true;search.value='';search.blur()
- if(location.protocol==='https:'||location.protocol==='http:'){
+ fit();updateMode();results.hidden=true;search.value='';search.blur();
+ if(previous!=='map')setMode(previous);
+ if(!keepHash&&(location.protocol==='https:'||location.protocol==='http:')){
   const anchor=curr?'#'+curr.file.split('/').pop().replace('.blend',''):'';
   if(location.hash!==anchor)history.replaceState(null,'',location.pathname+location.search+anchor)
  }
@@ -109,11 +171,12 @@ function filter(){
 search.oninput=search.onfocus=filter;
 search.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape'){results.hidden=true;search.blur()}};
 document.addEventListener('pointerdown',e=>{if(!$('find').contains(e.target))results.hidden=true});
-$('home').onclick=()=>go(null);$('isolate').onclick=()=>{alone=!alone;updateUI()};
-$('trees').onclick=()=>{trees=!trees;updateUI()};
-$('vertical').onclick=()=>{pitch=pitch>1.56?.78:Math.PI/2;updateUI()};
-$('bearing').onclick=()=>{yaw=0;paint()};
+$('home').onclick=()=>go(null);$('isolate').onclick=()=>{changeView();alone=!alone;updateUI()};
+$('trees').onclick=()=>{changeView();trees=!trees;updateUI()};
+$('vertical').onclick=()=>{changeView();pitch=pitch>1.56?.78:Math.PI/2;updateUI()};
+$('bearing').onclick=()=>{changeView();yaw=0;paint()};
 function pan(dx,dy){
+ changeView();if(dx||dy)mapMoved=true;
  let k=span/canvas.clientWidth,s=Math.sin(yaw),c=Math.cos(yaw),f=dy/Math.max(.25,Math.sin(pitch));
  center[0]+=k*(-dx*c+f*s);center[1]+=k*(dx*s+f*c)
 }
@@ -123,53 +186,70 @@ function zoom(r,x=0,y=0){
 }
 $('plus').onclick=()=>zoom(.72);$('minus').onclick=()=>zoom(1.39);
 canvas.oncontextmenu=e=>e.preventDefault();
-canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY*.0015,-.55,.55)),e.offsetX-canvas.clientWidth/2,e.offsetY-canvas.clientHeight/2)};
-canvas.ondblclick=e=>{pan(canvas.clientWidth/2-e.offsetX,canvas.clientHeight/2-e.offsetY);zoom(.52)};
-let fingers=new Map();
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])};
+canvas.onwheel=e=>{e.preventDefault();if(mode==='map')zoom(Math.exp(clamp(e.deltaY*.0015,-.55,.55)),e.offsetX-canvas.clientWidth/2,e.offsetY-canvas.clientHeight/2)};
+canvas.ondblclick=e=>{if(mode!=='map')return;pan(canvas.clientWidth/2-e.offsetX,canvas.clientHeight/2-e.offsetY);zoom(.52)};
+let fingers=new Map(),dragged=false;
+canvas.onpointerdown=e=>{
+ if(locked()||freeLook)return;
+ dragged=false;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+ fingers.set(e.pointerId,[e.clientX,e.clientY])
+};
 canvas.onpointermove=e=>{
- let pt=fingers.get(e.pointerId);if(!pt)return;
+ let pt=fingers.get(e.pointerId);if(!pt||locked()||freeLook)return;
  let dx=e.clientX-pt[0],dy=e.clientY-pt[1];
- if(fingers.size>1){
+ if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;
+ if(mode!=='map')look(dx,dy,e.pointerType==='touch'?.006:.004);
+ else if(fingers.size>1){
    const other=[...fingers.values()].find(x=>x!==pt);
    let r=Math.hypot(other[0]-pt[0],other[1]-pt[1])/Math.max(Math.hypot(other[0]-e.clientX,other[1]-e.clientY),1);
    zoom(clamp(r,.5,2));pan(dx/2,dy/2)
  }else if(e.buttons>1||e.shiftKey)pan(dx,dy);
- else{yaw+=dx*.006;pitch=clamp(pitch+dy*.006,.08,Math.PI/2);$('vertical').textContent=pitch>1.56?'斜视':'俯视'}
+ else{changeView();yaw+=dx*.006;pitch=clamp(pitch+dy*.006,.08,Math.PI/2);$('vertical').textContent=pitch>1.56?'斜视':'俯视'}
  fingers.set(e.pointerId,[e.clientX,e.clientY]);paint()
 };
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
-window.onresize=()=>{fit();paint()};
+window.onresize=()=>{if(mode==='map'&&!replay)fit();paint()};
+
+%%NAVIGATION%%
 
 async function boot(){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true});
  if(!gl)throw Error('WebGL 2');
- const prog=gl.createProgram();
+ const sky=makeSky(gl),prog=gl.createProgram();
  function shader(t,src){let s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)}
  shader(gl.VERTEX_SHADER,`#version 300 es
  precision highp float;
  layout(location=0) in uvec4 a;
  uniform vec3 origin,extent,target,across,up,depth;
+ uniform float farPlane;
  out vec3 color;out vec3 point;
  void main(){
    point=(origin-target)+extent*(vec3(a.xyz)/65535.);
    uint bits=a.w;
    color=vec3(float(bits>>11u)/31.,float((bits>>5u)&63u)/63.,float(bits&31u)/31.);
-   gl_Position=vec4(dot(point,across),dot(point,up),dot(point,depth),1.);
+   vec2 screen=vec2(dot(point,across),dot(point,up));
+   float z=dot(point,depth);
+   const float n=.09;
+   gl_Position=farPlane>0. ? vec4(screen,((farPlane+n)*z-2.*n*farPlane)/(farPlane-n),z)
+                           : vec4(screen,z,1.);
  }`);
  shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
- in vec3 color;in vec3 point;out vec4 pixel;
+ in vec3 color;in vec3 point;out vec4 pixel;uniform float farPlane;
  void main(){
    vec3 normal=normalize(cross(dFdx(point),dFdy(point)));
    float light=.695+.145*normal.z+.30*max(dot(normal,normalize(vec3(-.44,-.37,.81))),0.);
    vec3 rgb=color*light*vec3(1.035,1.,.96);
+   if(farPlane>0.) {
+     float fog=length(point)/farPlane;
+     rgb=mix(rgb,vec3(.888,.922,.925),smoothstep(.045,1.,fog));
+   }
    pixel=vec4(rgb,1.);
  }`);
  gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
- const loc=Object.fromEntries(['origin','extent','target','across','up','depth'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ const loc=Object.fromEntries(['origin','extent','target','across','up','depth','farPlane'].map(n=>[n,gl.getUniformLocation(prog,n)]));
  const text=$('payload').textContent.trim();
  const bin=atob(text),bytes=new Uint8Array(bin.length);
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -183,24 +263,41 @@ async function boot(){
  const mesh=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribIPointer(0,4,gl.UNSIGNED_SHORT,8,0);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+ world=campusWorld(list,new Uint16Array(v.buffer),index);
  gl.enable(gl.DEPTH_TEST);gl.clearColor(.852,.889,.873,1.);
  draw=()=>{
-  let w=canvas.clientWidth,h=canvas.clientHeight,px=Math.min(devicePixelRatio||1,1.65);
+  let w=canvas.clientWidth,h=canvas.clientHeight,px=Math.min(devicePixelRatio||1,mode==='map'?1.65:1.35);
   if(!w||!h)return;
   if(canvas.width!==Math.round(w*px)||canvas.height!==Math.round(h*px)){canvas.width=Math.round(w*px);canvas.height=Math.round(h*px)}
-  gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const [r,u,d]=axes(),t=span*h/w;
-  gl.uniform3fv(loc.target,center);gl.uniform3fv(loc.across,r.map(x=>x*2/span));gl.uniform3fv(loc.up,u.map(x=>x*2/t));gl.uniform3fv(loc.depth,d.map(x=>x/3000));
+  w=canvas.width;h=canvas.height;
+  if(poseFrame) {w=Math.min(w,Math.round(h*poseFrame));h=Math.min(h,Math.round(w/poseFrame))}
+  const vx=Math.floor((canvas.width-w)/2), vy=Math.floor((canvas.height-h)/2);
+  gl.viewport(vx,vy,w,h);
+  if(poseFrame)gl.clearColor(.09,.15,.14,1.);else gl.clearColor(.852,.889,.873,1.);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const [r,u,d]=axes(),aspect=w/h,flat=mode==='map',far=flat?0:mode==='walk'?440:950;
+  const visible=flat?null:frustum(r,u,d,aspect,far);
+  if(!flat)sky(r,u,d,aspect);
+  else if(poseFrame){
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(vx,vy,w,h);gl.clearColor(.852,.889,.873,1.);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);
+  }
+  gl.useProgram(prog);
+  gl.uniform1f(loc.farPlane,far);
+  gl.uniform3fv(loc.target,center);
+  gl.uniform3fv(loc.across,r.map(x=>x*(flat?2/span:focal/aspect)));
+  gl.uniform3fv(loc.up,u.map(x=>x*(flat?2*aspect/span:focal)));
+  gl.uniform3fv(loc.depth,flat?d.map(x=>x/3000):d);
   const windows=[];
   for(const item of list){
    if(alone&&item!==curr)continue;
    if(!alone&&!trees&&item.file.includes('/trees-'))continue;
    const {origin,size}=item;
    const outside=(ax,width)=>Math.abs(ax.reduce((acc,a,i)=>acc+a*(origin[i]+size[i]*.5-center[i]),0))>width*.5+ax.reduce((acc,a,i)=>acc+Math.abs(a)*size[i]*.5,0);
-   if(outside(r,span)||outside(u,t))continue;
+   if(flat ? outside(r,span)||outside(u,span/aspect) : !visible(origin,origin.map((x,i)=>x+size[i])))continue;
    gl.uniform3fv(loc.origin,origin);gl.uniform3fv(loc.extent,size);
    if(item.glazing)windows.push(item);
-   gl.drawElements(gl.TRIANGLES,item.count-(item.glazing||0),gl.UNSIGNED_INT,item.start*4)
+   if(flat)gl.drawElements(gl.TRIANGLES,item.count-(item.glazing||0),gl.UNSIGNED_INT,item.start*4);
+   else drawBatches(gl,item,visible)
   }
   if(windows.length){
    gl.enable(gl.BLEND);gl.blendColor(0,0,0,.38);
@@ -211,14 +308,16 @@ async function boot(){
    }
    gl.depthMask(true);gl.disable(gl.BLEND);
   }
-  $('bearing').firstChild.style.transform='rotate('+Math.atan2(-Math.sin(yaw),Math.cos(yaw)*Math.sin(pitch))+'rad)';
+  $('bearing').firstChild.style.transform='rotate('+(flat?Math.atan2(-Math.sin(yaw),Math.cos(yaw)*Math.sin(pitch)):-yaw)+'rad)';
+  return [vx,canvas.height-vy-h,w,h];
  };
- const fromAddress=()=>go(findFile(location.hash.slice(1))||null);
+ const fromAddress=()=>{if(!restorePhoto())go(findFile(location.hash.slice(1))||null,true)};
+ $('modes').hidden=$('photo').hidden=false;
  window.addEventListener('hashchange',fromAddress);fromAddress();$('status').hidden=true
 }
 window.addEventListener('DOMContentLoaded',()=>boot().catch(err=>{
  console.error(err);canvas.hidden=true;$('fallback').src='data:image/jpeg;base64,%%POSTER%%';$('fallback').hidden=false;
- $('quick').hidden=$('find').hidden=$('bearing').hidden=document.querySelector('.controls').hidden=true;
+ $('modes').hidden=$('photo').hidden=$('quick').hidden=$('find').hidden=$('bearing').hidden=document.querySelector('.controls').hidden=true;
  $('status').hidden=true;document.querySelector('.help').textContent='当前浏览器仅显示全景图。请使用支持 WebGL 2 的浏览器打开。';
  $('path').textContent='静态全景 · 交互预览需 WebGL 2';
 }));

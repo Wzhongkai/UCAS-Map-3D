@@ -141,11 +141,14 @@ def main():
     scene = bpy.context.scene
     scene.frame_set(92)
     meta, geometry = pack(scene, layout.parent)
-    template = Path(__file__).with_name('template.html').read_text(encoding='utf-8-sig')
+    source = Path(__file__).parent
+    template = (source / 'template.html').read_text(encoding='utf-8-sig')
+    navigation = '\n'.join((source / file).read_text(encoding='utf-8-sig')
+                           for file in ('world.js', 'roam.js', 'render.js', 'photo.js'))
     with tempfile.TemporaryDirectory(dir=dest) as work:
         stage = Path(work)
         poster = render_cover(scene, stage / 'campus.jpg')
-        for key, value in [('DATA', meta), ('PACKED', geometry), ('POSTER', poster)]:
+        for key, value in [('NAVIGATION', navigation), ('DATA', meta), ('PACKED', geometry), ('POSTER', poster)]:
             marker = f'%%{key}%%'
             if template.count(marker) != 1:
                 raise ValueError(f'Expected one {marker} in template.html')

@@ -1,0 +1,237 @@
+// X east, Y north, Z up. A positive pitch looks down.
+let mode = 'map', world, overview, poseFrame = 0, mapMoved = false, replay = false;
+const body = {x:0,y:0,z:0,vz:0,grounded:true}, eye = 1.64;
+const held = new Set(), taps = new Set(), stick = {x:0,y:0}, help = document.querySelector('footer .help');
+const mapHelp = help.textContent;
+let lastTime = 0, motionFrame = 0, smoothZ = 0, respawn, freeLook = false;
+const locked = () => document.pointerLockElement === canvas;
+const keyOf = item => item ? item.file.split('/').pop().slice(0,-6) : '';
+const presets = {
+  // Start X,Y, aim X,Y, target height above ground, optional upper limit on floor Z.
+  '': [124,-168,111,-129,21],
+  'clock-tower': [133,-96,111,-129,22],
+  'library': [32,-205,-42,-209,8],
+  'teaching-01': [41.5,-76,41.5,-107,5],
+  'teaching-03': [24,-64,24,-32,8],
+  'ucas-bridge': [113,-71.66,245,-49.8,1.6,8],
+  'underpass': [179,-379.3,242,-378.9,.4,4],
+  'sports-center': [390,-91,350,-91,10],
+  'auditorium': [391,-96,435,-96,9],
+  'science-and-art': [470,-361,440,-365,9],
+  'sino-danish-center': [411,-512,391,-465,8],
+  'canteens-03-04': [526,-458,571,-458,6],
+  'guoke-cafe': [-50,205,-43,184,4],
+  'field-station': [-172,208,-130,184,5],
+  'main': [170,-209,105,-209,4]
+};
+
+function startPoint(item) {
+  const key = keyOf(item);
+  if (mapMoved && mode === 'map') {
+    const [x,y] = center;
+    const ground = world.landing(x,y);
+    if (ground) return [x,y,ground[2],yaw,0];
+  }
+  let spot = presets[key];
+  if (!spot) {
+    const [a,b,c] = item.origin, [w,h,k] = item.size;
+    const x = a+w/2, y = b+h/2;
+    spot = [x,b-Math.min(36,Math.max(w,h)*.38+5),x,y,Math.min(11,k*.38),c+5];
+  }
+  const [x,y,tx,ty,tz,ceiling] = spot;
+  for (const [u,v] of [[0,0],[2,0],[0,3],[-3,0],[0,-4],[6,4],[-5,-5],[12,0],[0,14]]) {
+    const p = world.landing(x+u,y+v,ceiling) || world.landing(x+u,y+v);
+    if (p) return [...p,Math.atan2(tx-p[0],ty-p[1]),Math.atan2(eye-tz,Math.hypot(tx-p[0],ty-p[1]))];
+  }
+  return [124,-168,world.surface(124,-168),-.33,-.4];
+}
+function stopInput() {
+  held.clear(); taps.clear(); fingers.clear();
+  stick.x = stick.y = 0; $('stick').firstElementChild.style.transform = '';
+  lastTime = 0;
+}
+function unlock() {
+  stopInput();
+  freeLook=false;
+  if (locked()) document.exitPointerLock();
+  if (world) updateMode();
+}
+function updateMode() {
+  const roaming = mode !== 'map', walking = mode === 'walk';
+  document.body.classList.toggle('roaming',roaming);
+  for (const b of $('modes').children) b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  $('departure').textContent = '起点 · ' + (curr?.name || (mapMoved ? '选定位置' : '钟塔广场'));
+  $('rise').textContent = walking ? '跳跃' : '上升';
+  $('sink').hidden = walking;
+  $('lookTip').textContent = locked() ? 'Esc 释放鼠标' : freeLook ? '自由环视 · Esc 退出' : '点击锁定鼠标，或拖动环视';
+  help.textContent = !roaming ? mapHelp : 'WASD 移动　' +
+    (walking ? '空格 跳跃　Shift 奔跑' : '空格 / E 上升　Q 下降　Shift 加速') + '　V 切换　P 拍照　R 复位';
+  updateUI();
+}
+function changeView() {
+  poseFrame = 0;
+  if (replay) {
+    replay = false;
+    const anchor = curr ? '#'+keyOf(curr) : '';
+    if (/^https?:$/.test(location.protocol)) history.replaceState(null,'',location.pathname+location.search+anchor);
+  }
+}
+function putBody(x,y,z) {
+  Object.assign(body,{x,y,z,vz:0,grounded:true});
+  smoothZ=z; center=[x,y,z+eye];
+}
+function resetRoam() {
+  if (!respawn) return;
+  stopInput(); changeView();
+  const [x,y,z,a,b]=respawn;
+  yaw=a; pitch=b;
+  putBody(x,y,z);
+  if (mode==='fly') {
+    // Start above the same approach, facing the selected landmark.
+    const bridge = ['ucas-bridge','underpass'].includes(keyOf(curr));
+    const lift = bridge ? 1.25 : 18;
+    center[2]+=lift;
+    pitch = bridge ? .10 : Math.max(.08,b+.40);
+  }
+  paint();
+}
+function setMode(next) {
+  if (!world || next===mode) return;
+  stopInput(); changeView();
+  if (mode==='map') {
+    overview={center:center.slice(),yaw,pitch,span,alone};
+    respawn=startPoint(curr);
+    alone=false;mode=next;resetRoam();
+  } else if (next==='map') {
+    unlock(); mode=next;
+    ({center,yaw,pitch,span,alone}=overview);
+  } else if (next==='walk') {
+    mode=next;
+    const [x,y,z]=center;
+    const p=world.landing(x,y,z-eye+.4) || world.landing(x,y);
+    if (p) putBody(...p); else resetRoam();
+    pitch=clamp(pitch,-1.1,1.1);
+  } else {
+    mode=next;
+  }
+  canvas.focus({preventScroll:true}); updateMode();
+}
+for (const btn of $('modes').children) btn.onclick=()=>setMode(btn.dataset.mode);
+$('reset').onclick=()=>{resetRoam();canvas.focus()};
+function look(dx,dy,speed=.00245) {
+  if (!dx && !dy) return;
+  changeView();
+  yaw+=dx*speed; pitch=clamp(pitch+dy*speed,-1.54,1.54); paint();
+}
+function frame() {
+  if (!motionFrame) motionFrame=requestAnimationFrame(advance);
+}
+function jump() {
+  if (mode==='walk' && body.grounded) {
+    body.vz=6.45;body.grounded=false;
+    changeView();frame();
+  }
+}
+function advance(now) {
+  motionFrame=0;
+  if (mode==='map' || $('shot').open || document.hidden) return;
+  const dt=lastTime ? clamp((now-lastTime)/1000,0,.12) : 1/60;
+  lastTime=now;
+  const down=code=>Number(held.has(code)||taps.has(code));
+  const x=down('KeyD')-down('KeyA')+stick.x, y=down('KeyW')-down('KeyS')+stick.y;
+  const z=mode==='fly' ? Math.max(down('Space'),down('KeyE'))-down('KeyQ') : 0;
+  const length=Math.max(1,Math.hypot(x,y,z));
+  const fast=down('ShiftLeft')||down('ShiftRight');
+  const speed=(mode==='walk' ? (fast?7.6:4.5) : (fast?45:13))*dt/length;
+  const sin=Math.sin(yaw), cos=Math.cos(yaw);
+  if (x||y||z) changeView();
+  if (mode==='fly') {
+    const f=y*Math.cos(pitch);
+    center[0]=clamp(center[0]+(x*cos+f*sin)*speed,-920,1220);
+    center[1]=clamp(center[1]+(f*cos-x*sin)*speed,-870,830);
+    center[2]=clamp(center[2]+(z-y*Math.sin(pitch))*speed,-78,700);
+  } else {
+    const n=Math.max(1,Math.ceil(dt*90));
+    for(let i=0;i<n;i++) world.walk(body,(x*cos+y*sin)*speed/n,(y*cos-x*sin)*speed/n,dt/n);
+    smoothZ=body.grounded ? body.z+(smoothZ-body.z)*Math.exp(-dt*22) : body.z;
+    center=[body.x,body.y,smoothZ+eye];
+    if (!Number.isFinite(body.z)||body.z < -82) resetRoam();
+  }
+  taps.clear();paint();
+  if (held.size||stick.x||stick.y||(mode==='walk'&&(!body.grounded||Math.abs(smoothZ-body.z)>.001))) frame();
+  else lastTime=0;
+}
+const motionKeys=['KeyW','KeyA','KeyS','KeyD','Space','KeyQ','KeyE','ShiftLeft','ShiftRight'];
+window.addEventListener('keydown',e=>{
+  if (e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.matches('input,textarea,[contenteditable]')||
+      $('shot').open||!world) return;
+  const code=e.code;
+  const next={Digit1:'map',Digit2:'fly',Digit3:'walk',KeyV:mode==='walk'?'fly':'walk'}[code];
+  if (next||code==='KeyP') {
+    e.preventDefault();
+    if (!e.repeat) {if (next) setMode(next); else takePhoto()}
+    return;
+  }
+  if(mode==='map')return;
+  if(code==='Escape'){unlock();return}
+  if(code==='KeyR'){if(!e.repeat) resetRoam();return}
+  if(!motionKeys.includes(code))return;
+  e.preventDefault();
+  if(e.repeat)return;
+  if(code==='Space'&&mode==='walk'){jump();return}
+  if(document.activeElement!==canvas)canvas.focus({preventScroll:true});
+  held.add(code);taps.add(code);frame();
+});
+window.addEventListener('keyup',e=>held.delete(e.code));
+window.addEventListener('blur',unlock);
+document.addEventListener('visibilitychange',()=>{
+  stopInput();
+  if(!document.hidden && mode==='walk'&&!body.grounded&&!replay)frame();
+});
+search.addEventListener('focus',unlock);
+function beginLook() {
+  if (mode==='map'||$('shot').open) return;
+  if (freeLook||locked()) {unlock();return}
+  canvas.focus({preventScroll:true});
+  // In embedded browsers without pointer lock, keep tracking within the canvas.
+  freeLook=true;updateMode();
+  try { canvas.requestPointerLock?.()?.catch(()=>updateMode()) }
+  catch { updateMode() }
+}
+$('lookTip').onclick=beginLook;
+canvas.addEventListener('click',e=>{
+  if(!locked()&&!dragged&&e.pointerType!=='touch')beginLook();
+});
+document.addEventListener('pointerlockchange',()=>{
+  if(locked() && (mode==='map'||$('shot').open)){document.exitPointerLock();return}
+  freeLook=false;stopInput();updateMode();
+});
+document.addEventListener('mousemove',e=>{
+  if ((locked() || (freeLook && e.target===canvas)) && mode!=='map' && !$('shot').open)
+    look(e.movementX,e.movementY);
+});
+function touchControl(el,move,release) {
+  let pointer=null;
+  el.onpointerdown=e=>{
+    if(pointer!==null)return;
+    e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);move(e);
+  };
+  el.onpointermove=e=>{if(e.pointerId===pointer)move(e)};
+  el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+    if(e.pointerId===pointer){pointer=null;release()}
+  };
+}
+touchControl($('stick'),e=>{
+  const b=$('stick').getBoundingClientRect();
+  const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+  const r=Math.max(32,Math.hypot(x,y));
+  stick.x=x/r;stick.y=-y/r;
+  $('stick').firstElementChild.style.transform='translate('+stick.x*32+'px,'+(-stick.y*32)+'px)';
+  frame();
+},()=>{stick.x=stick.y=0;$('stick').firstElementChild.style.transform=''});
+for(const [id,key] of [['rise','KeyE'],['sink','KeyQ']]){
+  touchControl($(id),e=>{
+    if (mode==='walk') {if(e.type==='pointerdown')jump()}
+    else {held.add(key);frame()}
+  },()=>held.delete(key));
+}
