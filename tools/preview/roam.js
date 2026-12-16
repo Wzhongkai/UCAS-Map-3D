@@ -1,5 +1,5 @@
 // X east, Y north, Z up. A positive pitch looks down.
-let mode = 'map', world, overview, poseFrame = 0, mapMoved = false, replay = false;
+let mode = 'map', world, overview, poseFrame = 0, mapMoved = false, mapZoomed = false, replay = false;
 const body = {x:0,y:0,z:0,vz:0,grounded:true}, eye = 1.64;
 const held = new Set(), taps = new Set(), stick = {x:0,y:0}, help = document.querySelector('footer .help');
 const mapHelp = help.textContent;
@@ -200,7 +200,7 @@ function beginLook() {
 }
 $('lookTip').onclick=beginLook;
 canvas.addEventListener('click',e=>{
-  if(!locked()&&!dragged&&e.pointerType!=='touch')beginLook();
+  if(!locked()&&!dragged&&!touchTap&&e.pointerType!=='touch')beginLook();
 });
 document.addEventListener('pointerlockchange',()=>{
   if(locked() && (mode==='map'||$('shot').open)){document.exitPointerLock();return}
@@ -210,6 +210,54 @@ document.addEventListener('mousemove',e=>{
   if ((locked() || (freeLook && e.target===canvas)) && mode!=='map' && !$('shot').open)
     look(e.movementX,e.movementY);
 });
+// Prefer native full screen. When rotation is unavailable (including in-app
+// browsers), rotate the layout instead and project touch input into its axes.
+const smallScreen=matchMedia('(pointer:coarse),(max-width:700px),(max-height:520px)');
+let forceWide=false, sideways=false, enteredFullscreen=false;
+const screenDelta=(x,y)=>sideways ? [y,-x] : [x,y];
+function updateScreen() {
+  const landscape=innerWidth>innerHeight;
+  const rotate=forceWide&&!landscape;
+  const wide=rotate || (landscape && smallScreen.matches);
+  const full=!!document.fullscreenElement;
+  if (sideways!==rotate || document.body.classList.contains('wide')!==wide) {
+    stopInput();
+    sideways=rotate;
+    document.body.classList.toggle('sideways',rotate);
+    document.body.classList.toggle('wide',wide);
+  }
+  const button=$('landscape');
+  button.hidden=!world || (landscape && !full && !forceWide && !document.fullscreenEnabled);
+  button.lastElementChild.textContent=forceWide ? '退出横屏' : full ? '退出全屏' : landscape ? '全屏' : '横屏';
+}
+window.addEventListener('resize',updateScreen);
+smallScreen.addEventListener('change',updateScreen);
+document.addEventListener('fullscreenchange',()=>{
+  if (enteredFullscreen && !document.fullscreenElement) forceWide=false;
+  enteredFullscreen=!!document.fullscreenElement;
+  updateScreen();
+});
+$('landscape').onclick=async()=>{
+  const button=$('landscape');
+  button.disabled=true;
+  try {
+    if (forceWide || document.fullscreenElement) {
+      forceWide=false;
+      if (document.fullscreenElement) await document.exitFullscreen();
+    } else {
+      forceWide=innerWidth<=innerHeight;
+      // A portrait-only browser needs no full-screen permission for the CSS fallback.
+      const canRotate=screen.orientation?.lock && matchMedia('(pointer:coarse)').matches;
+      if (document.fullscreenEnabled && (!forceWide || canRotate)) await document.documentElement.requestFullscreen();
+      if (forceWide && document.fullscreenElement) await screen.orientation?.lock?.('landscape');
+    }
+  } catch {
+    // The button also works in portrait when the browser denies either API.
+  } finally {
+    updateScreen();
+    button.disabled=false;
+  }
+};
 function touchControl(el,move,release) {
   let pointer=null;
   el.onpointerdown=e=>{
@@ -223,7 +271,7 @@ function touchControl(el,move,release) {
 }
 touchControl($('stick'),e=>{
   const b=$('stick').getBoundingClientRect();
-  const x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+  const [x,y]=screenDelta(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2);
   const r=Math.max(32,Math.hypot(x,y));
   stick.x=x/r;stick.y=-y/r;
   $('stick').firstElementChild.style.transform='translate('+stick.x*32+'px,'+(-stick.y*32)+'px)';
