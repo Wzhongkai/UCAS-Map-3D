@@ -29,6 +29,9 @@ const presets = {
   'conference-center': [75.91,-258,75.91,-283.4,7.7],
   'administration': [0,-257,0,-280,7],
   'canteen-05': [-195,65,-191,83,4.6],
+  'canteen-01': [-18,344,-29.5,368,5.4,2],
+  'badminton-hall': [-32.88,329.3,-44.7,327.66,3.12,2],
+  'fitness-workshop': [2.6,309,1.1,322.7,2.45,2],
   'ucas-bridge': [113,-71.66,245,-49.8,1.6,8],
   'underpass': [179,-379.3,242,-378.9,.4,4],
   'sports-center': [399,-99,350,-75,9,4],
@@ -51,6 +54,9 @@ const presets = {
 // Fly views need a clear line of sight above the approach trees. The pedestrian
 // start is separate, so changing modes never spawns someone on a roof.
 const aerial={
+ 'canteen-01':[12,309,38,-28,368,3],
+ 'badminton-hall':[-13,345,14,-45,328,3],
+ 'fitness-workshop':[13,279,24,5,333,2],
  'teaching-01':[97,-219,43,40,-132,14],
  'teaching-03':[22,-76,29,4,-33,13],
  'library':[47,-222,38,-55,-209,14],
