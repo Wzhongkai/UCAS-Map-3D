@@ -9,11 +9,21 @@ const keyOf = item => item ? (item===curr && entrance) || item.file.split('/').p
 const presets = {
   // Start X,Y, aim X,Y, target height above ground, optional upper limit on floor Z.
   '': [124,-168,111,-129,21],
-  'clock-tower': [133,-96,111,-129,22],
+  'clock-tower': [135.5,-162,111,-129,19,7.5],
   'library': [22,-209.41,-26.10,-209.11,9],
-  'library-court': [-51.57,-213.94,-65.61,-220.85,-2.2,11],
-  'teaching-01': [41.5,-76,41.5,-107,5],
-  'teaching-03': [26,-73,17,-40,8],
+  'library-court': [-48.80417,-213.96306,-65.61,-220.85,-2.2,11],
+  'teaching-01': [67,-179.5,36,-136,10,7.3],
+  'teaching-03': [-1.6,-62.4,4,-36,7,4.1],
+  'teaching-03-f1': [-24.4901,-36.9925,-18.3751,-24.3360,1.76,2.85],
+  'teaching-03-f2': [-20.7150,-22.3617,-30.8630,-21.9496,-.94,7.0],
+  'teaching-03-f3': [5.5998,-31.2468,-11.9399,-39.5518,1.13,11.06],
+  'memorial-tower': [-43.56,118.56,-78.47,82.65,15.7,9.35],
+  'west-gate-in': [138.1,-188.2,106.3,-143.7,4.0,5.8],
+  'west-north-road': [107.89,-51,101.55,-12,2.79,4.25],
+  'teaching-01-south': [124.3,-156.52,102.8,-143.5,2.25,6.8],
+  'canteen-02-south': [-121.3,37.4,-151,50,2.25,6],
+  'college-01-west': [-43.56,118.56,-78.47,82.65,15.7,9.35],
+  'college-02-north': [-7.51,102.8,-7.51,83.19,-2.78,8.8],
   'student-12': [727.19,-687.14,727.19,-716,6],
   'student-14': [603.55,-687.30,603.55,-716,6],
   'conference-center': [75.91,-258,75.91,-283.4,7.7],
@@ -21,11 +31,14 @@ const presets = {
   'canteen-05': [-195,65,-191,83,4.6],
   'ucas-bridge': [113,-71.66,245,-49.8,1.6,8],
   'underpass': [179,-379.3,242,-378.9,.4,4],
-  'sports-center': [390,-91,350,-91,10],
+  'sports-center': [399,-99,350,-75,9,4],
   'auditorium': [391,-96,435,-96,9],
-  'science-and-art': [470,-361,440,-365,9],
+  'science-and-art': [335,-381,362,-374.13,9,2],
+  'science-west': [346.2,-374.13,362,-374.13,7,2],
+  'science-east': [438.5,-377.3,430.9,-378,2.45,2],
+  'canteens-west': [535,-464.04,554,-464.04,5,1],
   'sino-danish-center': [411,-512,391,-465,8],
-  'canteens-03-04': [526,-458,571,-458,6],
+  'canteens-03-04': [526,-464.04,554,-464.04,6,1],
   'guoke-cafe': [-50,205,-43,184,4],
   'field-station': [-122,135,-133,161,4.8],
   'main': [166,-209.4,145.6,-209.4,2.5],
@@ -35,6 +48,18 @@ const presets = {
   'east-north': [289,-206.8,268.54,-198.4,1.9]
 };
 
+// Fly views need a clear line of sight above the approach trees. The pedestrian
+// start is separate, so changing modes never spawns someone on a roof.
+const aerial={
+ 'teaching-01':[97,-219,43,40,-132,14],
+ 'teaching-03':[22,-76,29,4,-33,13],
+ 'library':[47,-222,38,-55,-209,14],
+ 'memorial-tower':[-36,119,26,-78.47,82.65,24],
+ 'ucas-bridge':[112,-100,29,189,-60,9],
+ 'sports-center':[413,-118,38,341,-74,11],
+ 'science-and-art':[308,-390,27,364,-374,10],
+ 'canteens-03-04':[492,-478,29,576,-462,8]
+};
 function startPoint(item) {
   const key = keyOf(item);
   if (mapMoved && mode === 'map') {
@@ -96,7 +121,13 @@ function resetRoam() {
   const [x,y,z,a,b]=respawn;
   yaw=a; pitch=b;
   putBody(x,y,z);
-  if (mode==='fly') {
+  if (mode==='fly' && !/^teaching-03-f[123]$/.test(keyOf(curr))) {
+    const shot=!mapMoved&&aerial[keyOf(curr)];
+    if(shot){
+      const [u,v,w,i,j,k]=shot;
+      center=[u,v,w];yaw=Math.atan2(i-u,j-v);pitch=Math.atan2(w-k,Math.hypot(i-u,j-v));
+      paint();return;
+    }
     // Start above the same approach, facing the selected landmark.
     const bridge = ['ucas-bridge','underpass'].includes(keyOf(curr));
     const gate = curr?.file.startsWith('models/gates/') && keyOf(curr)!=='perimeter';

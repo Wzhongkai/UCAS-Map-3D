@@ -43,13 +43,20 @@ def pack(scene, project):
     for obj in scene.objects:
         if obj.instance_type != 'COLLECTION':
             continue
-        # Group 20 is distant scenery, group 90 is the reference layer.
-        if obj.users_collection[0].name[:2] in ('20', '90'):
+        group = obj.users_collection[0]
+        if group.name.startswith('90'):
             continue
         collection = obj.instance_collection
+        distant = group.name.startswith('20')
+        if distant:
+            # The full DEM stays in Blender. Only opt-in low-poly meshes go online.
+            if not any(o.name.startswith('远景轻量｜') for o in collection.all_objects):
+                continue
+            group.hide_viewport = False
         file = Path(bpy.path.abspath(collection.library.filepath)).resolve().relative_to(project)
-        assets.append((file.as_posix(), obj.name.removeprefix('布局｜'), collection))
+        assets.append((file.as_posix(), obj.name.removeprefix('布局｜'), collection, distant))
 
+    bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
     # Different contributors may use identical object names in separate .blend files.
     worlds = {i.object.original: np.array(i.matrix_world, dtype='f4')
@@ -61,11 +68,13 @@ def pack(scene, project):
     def glazing(obj):
         return obj.name == '果壳咖啡｜玻璃与栏板' or obj.name.startswith('门廊透明板｜')
 
-    for file, name, collection in sorted(assets, key=lambda item: item[0]):
+    for file, name, collection, distant in sorted(assets, key=lambda item: item[0]):
         start = nf
         glass_count = 0
         positions, colors = [], []
         for obj in sorted(collection.all_objects, key=glazing):
+            if distant and not obj.name.startswith('远景轻量｜'):
+                continue
             if obj.type != 'MESH' or obj.hide_render or obj not in worlds:
                 continue
             mesh = obj.evaluated_get(deps).data
@@ -98,6 +107,8 @@ def pack(scene, project):
                           size=[round(float(x), 5) for x in span]))
         if glass_count:
             items[-1]['glazing'] = glass_count
+        if distant:
+            items[-1]['backdrop'] = True
         print(f'{file}: {(nf - start) // 3} triangles')
 
     points, indices = np.concatenate(vertices), np.concatenate(faces)

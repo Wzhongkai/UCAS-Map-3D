@@ -20,7 +20,7 @@
 
 工程使用 Blender 5.3.1 制作并验证。总布局通过链接集合（Link）放置各个模型，保留了 123 个相机标记。在时间轴切到第 92 帧查看全校，第 121 帧查看体育中心天桥，第 123 帧查看科艺楼内院。按小键盘 0 进入或退出相机视图。
 
-预览页采用简化材质，省略远山背景与四份参考底图。交互浏览需要支持 WebGL 2 的现代浏览器。可以直接打开[中丹大楼](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#sino-danish-center)查看屋顶中庭的圆形天窗。
+预览页采用简化材质，摄像机和人物视角会显示轻量化远山。四份参考底图仅在 Blender 中提供。交互浏览需要支持 WebGL 2 的现代浏览器。可以直接打开[中丹大楼](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#sino-danish-center)查看屋顶中庭的圆形天窗。
 
 ### 如何漫游和拍照
 
@@ -33,6 +33,12 @@
 漫游时点击画面后移动鼠标环视，Esc 释放鼠标。浏览器不支持锁定鼠标时，按住拖动即可环视。V 在人物与摄像机之间切换，R 回到出发点。人物模式根据模型表面判断地面、台阶和墙体，树列不参与碰撞。校界设有人物空气墙，往返东西区可走国科大桥或果壳隧道。摄像机仍可飞越校界。部分建筑只有外立面，卡住时可用 R 复位。
 
 **逛图书馆**　在[图书馆总览](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#library)点「走进内院」，可沿上层回廊绕露天中庭一圈。从广场出发也可走大台阶下左右两侧的通道，在下层汇到南侧唯一的内梯，再上到回廊。
+
+**从学园一看灯塔**　从[学园一二层西门](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#college-01-west)出发，沿红砖平台走到灯塔书吧。学园间的东西向直路与平台等高，走到门前才下台阶到[学园二一层北门](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#college-02-north)。位置参考[卫星图](https://www.google.com.hk/maps/@40.40989,116.67336,168m/data=!3m1!1e3?hl=zh-CN)、[改造后的俯拍](https://www.chinanews.com/sh/2024/10-14/10301124.shtml)与校友核对，台阶和平台尺寸为估算。
+
+**沿国科西路往北走**　从[教一南路](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-01-south)绕过钟塔，经过国科大桥，到[教三至西区北门的下坡](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#west-north-road)。坡度按模型两端高程估算，沿街植物、灯具、路缘和局部接坡为示意。
+
+**逛教三**　[首层门厅](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-03-f1)与教一 0 层同高。还可以从[二层阳台](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-03-f2)俯看庭院，或进入[三层 308](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-03-f3)。前三层参考 7 号楼现场楼层图，西实验楼保留外观。楼层高度、部分房间、座位及门的开合状态为近似还原，仅供模型漫游。
 
 **手机横屏**　直接把手机横过来，或在竖屏时点「横屏」。如果浏览器无法自动旋转，网页会自行切换为横向布局。左手推摇杆移动，摄像机保持当前高度，右手滑动画面转向，点「跳跃」或按住「上升」「下降」。点「拍照」可保存当前构图。横屏漫游时点「总览」可重新搜索地点。
 

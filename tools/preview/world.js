@@ -69,6 +69,7 @@ function campusWorld(items, vertices, indices) {
 
   const cell = 6, cache = new Map(), chunks = [];
   for (const item of items) {
+    if (item.backdrop) continue;
     const {origin, size, start, count, glazing = 0} = item;
     const scale = size.map(n => n / 65535);
     const trees = item.file.includes('/trees-');
@@ -120,7 +121,7 @@ function campusWorld(items, vertices, indices) {
           floors.push({minX,maxX,minY,maxY,ax,ay,az,ux,uy,uz,vx,vy,vz,inv:1/nz});
         } else if (nx*nx+ny*ny > .000001) {
           const low = Math.min(az,bz,cz), high = Math.max(az,bz,cz);
-          walls.push({minX,maxX,minY,maxY,low,high,ax,ay,bx,by,cx,cy});
+          walls.push({minX,maxX,minY,maxY,low,high,ax,ay,az,bx,by,bz,cx,cy,cz});
         }
       }
     }
@@ -143,17 +144,28 @@ function campusWorld(items, vertices, indices) {
     }
     return answer;
   }
-  function nearEdge(x,y,ax,ay,bx,by) {
-    const dx = bx-ax, dy = by-ay;
-    const k = Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy || 1)));
+  // On a slope only the part of an edge beside the walker can block movement.
+  // A retaining wall can be metres higher at the far end of the triangle.
+  function nearEdge(x,y,z,ax,ay,az,bx,by,bz) {
+    const dx=bx-ax, dy=by-ay, dz=bz-az;
+    let lo=0, hi=1;
+    if (dz===0) {
+      if (az<=z+step || az>=z+height) return false;
+    } else {
+      const a=(z+step-az)/dz, b=(z+height-az)/dz;
+      lo=Math.max(0,Math.min(a,b));
+      hi=Math.min(1,Math.max(a,b));
+      if (lo>hi) return false;
+    }
+    const k=Math.max(lo,Math.min(hi,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy || 1)));
     return (x-ax-dx*k)**2 + (y-ay-dy*k)**2 < radius*radius;
   }
   function blocked(x,y,z) {
     for (const w of patch(x,y).walls) {
       if (w.high <= z+step || w.low >= z+height || x < w.minX-radius ||
           y < w.minY-radius || x > w.maxX+radius || y > w.maxY+radius) continue;
-      if (nearEdge(x,y,w.ax,w.ay,w.bx,w.by) || nearEdge(x,y,w.bx,w.by,w.cx,w.cy) ||
-          nearEdge(x,y,w.cx,w.cy,w.ax,w.ay)) return true;
+      if (nearEdge(x,y,z,w.ax,w.ay,w.az,w.bx,w.by,w.bz) || nearEdge(x,y,z,w.bx,w.by,w.bz,w.cx,w.cy,w.cz) ||
+          nearEdge(x,y,z,w.cx,w.cy,w.cz,w.ax,w.ay,w.az)) return true;
     }
     return false;
   }
