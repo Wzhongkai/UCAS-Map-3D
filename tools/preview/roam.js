@@ -3,16 +3,22 @@ let mode = 'map', world, overview, poseFrame = 0, mapMoved = false, mapZoomed = 
 const body = {x:0,y:0,z:0,vz:0,grounded:true}, eye = 1.64;
 const held = new Set(), taps = new Set(), stick = {x:0,y:0}, help = document.querySelector('footer .help');
 const mapHelp = help.textContent;
-let lastTime = 0, motionFrame = 0, smoothZ = 0, respawn, freeLook = false;
+let lastTime = 0, motionFrame = 0, smoothZ = 0, respawn, dragOnly = false;
 const locked = () => document.pointerLockElement === canvas;
-const keyOf = item => item ? item.file.split('/').pop().slice(0,-6) : '';
+const keyOf = item => item ? (item===curr && entrance) || item.file.split('/').pop().slice(0,-6) : '';
 const presets = {
   // Start X,Y, aim X,Y, target height above ground, optional upper limit on floor Z.
   '': [124,-168,111,-129,21],
   'clock-tower': [133,-96,111,-129,22],
-  'library': [32,-205,-42,-209,8],
+  'library': [22,-209.41,-26.10,-209.11,9],
+  'library-court': [-51.57,-213.94,-65.61,-220.85,-2.2,11],
   'teaching-01': [41.5,-76,41.5,-107,5],
-  'teaching-03': [24,-64,24,-32,8],
+  'teaching-03': [26,-73,17,-40,8],
+  'student-12': [727.19,-687.14,727.19,-716,6],
+  'student-14': [603.55,-687.30,603.55,-716,6],
+  'conference-center': [75.91,-258,75.91,-283.4,7.7],
+  'administration': [0,-257,0,-280,7],
+  'canteen-05': [-195,65,-191,83,4.6],
   'ucas-bridge': [113,-71.66,245,-49.8,1.6,8],
   'underpass': [179,-379.3,242,-378.9,.4,4],
   'sports-center': [390,-91,350,-91,10],
@@ -21,8 +27,12 @@ const presets = {
   'sino-danish-center': [411,-512,391,-465,8],
   'canteens-03-04': [526,-458,571,-458,6],
   'guoke-cafe': [-50,205,-43,184,4],
-  'field-station': [-172,208,-130,184,5],
-  'main': [170,-209,105,-209,4]
+  'field-station': [-122,135,-133,161,4.8],
+  'main': [166,-209.4,145.6,-209.4,2.5],
+  'west-north-01': [78.74,364.78,72.94,364.07,1.6],
+  'west-north-02': [-67.93,689,-72.95,686.1,1.6],
+  'east-southwest': [355.05,-753.65,359.75,-750.23,1.6],
+  'east-north': [289,-206.8,268.54,-198.4,1.9]
 };
 
 function startPoint(item) {
@@ -36,7 +46,8 @@ function startPoint(item) {
   if (!spot) {
     const [a,b,c] = item.origin, [w,h,k] = item.size;
     const x = a+w/2, y = b+h/2;
-    spot = [x,b-Math.min(36,Math.max(w,h)*.38+5),x,y,Math.min(11,k*.38),c+5];
+    const offset=Math.min(36,Math.max(w,h)*.38+5);
+    spot = [x,b-offset,x,y,Math.min(11,k*.38),c+5];
   }
   const [x,y,tx,ty,tz,ceiling] = spot;
   for (const [u,v] of [[0,0],[2,0],[0,3],[-3,0],[0,-4],[6,4],[-5,-5],[12,0],[0,14]]) {
@@ -52,7 +63,6 @@ function stopInput() {
 }
 function unlock() {
   stopInput();
-  freeLook=false;
   if (locked()) document.exitPointerLock();
   if (world) updateMode();
 }
@@ -60,10 +70,10 @@ function updateMode() {
   const roaming = mode !== 'map', walking = mode === 'walk';
   document.body.classList.toggle('roaming',roaming);
   for (const b of $('modes').children) b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
-  $('departure').textContent = '起点 · ' + (curr?.name || (mapMoved ? '选定位置' : '钟塔广场'));
+  $('departure').textContent = '起点 · ' + (placeTitle() || (mapMoved ? '选定位置' : '钟塔广场'));
   $('rise').textContent = walking ? '跳跃' : '上升';
   $('sink').hidden = walking;
-  $('lookTip').textContent = locked() ? 'Esc 释放鼠标' : freeLook ? '自由环视 · Esc 退出' : '点击锁定鼠标，或拖动环视';
+  $('lookTip').textContent = locked() ? 'Esc 释放鼠标' : dragOnly ? '拖动环视 · 点击重试锁定' : '点击锁定鼠标，或拖动环视';
   help.textContent = !roaming ? mapHelp : 'WASD 移动　' +
     (walking ? '空格 跳跃　Shift 奔跑' : '空格 / E 上升　Q 下降　Shift 加速') + '　V 切换　P 拍照　R 复位';
   updateUI();
@@ -89,9 +99,11 @@ function resetRoam() {
   if (mode==='fly') {
     // Start above the same approach, facing the selected landmark.
     const bridge = ['ucas-bridge','underpass'].includes(keyOf(curr));
-    const lift = bridge ? 1.25 : 18;
+    const gate = curr?.file.startsWith('models/gates/') && keyOf(curr)!=='perimeter';
+    const court=keyOf(curr)==='library-court';
+    const lift = bridge ? 1.25 : court ? 2 : gate ? 3 : 18;
     center[2]+=lift;
-    pitch = bridge ? .10 : Math.max(.08,b+.40);
+    pitch = bridge ? .10 : court ? b+.12 : gate ? (keyOf(curr)==='main' ? .15 : .39) : Math.max(.08,b+.40);
   }
   paint();
 }
@@ -146,10 +158,10 @@ function advance(now) {
   const sin=Math.sin(yaw), cos=Math.cos(yaw);
   if (x||y||z) changeView();
   if (mode==='fly') {
-    const f=y*Math.cos(pitch);
-    center[0]=clamp(center[0]+(x*cos+f*sin)*speed,-920,1220);
-    center[1]=clamp(center[1]+(f*cos-x*sin)*speed,-870,830);
-    center[2]=clamp(center[2]+(z-y*Math.sin(pitch))*speed,-78,700);
+    // Pitch affects framing only. The stick and WASD travel parallel to the ground.
+    center[0]=clamp(center[0]+(x*cos+y*sin)*speed,-920,1220);
+    center[1]=clamp(center[1]+(y*cos-x*sin)*speed,-870,830);
+    if (z) center[2]=clamp(center[2]+z*speed,-78,700);
   } else {
     const n=Math.max(1,Math.ceil(dt*90));
     for(let i=0;i<n;i++) world.walk(body,(x*cos+y*sin)*speed/n,(y*cos-x*sin)*speed/n,dt/n);
@@ -191,23 +203,24 @@ document.addEventListener('visibilitychange',()=>{
 search.addEventListener('focus',unlock);
 function beginLook() {
   if (mode==='map'||$('shot').open) return;
-  if (freeLook||locked()) {unlock();return}
+  if (locked()) {unlock();return}
   canvas.focus({preventScroll:true});
-  // In embedded browsers without pointer lock, keep tracking within the canvas.
-  freeLook=true;updateMode();
-  try { canvas.requestPointerLock?.()?.catch(()=>updateMode()) }
-  catch { updateMode() }
+  // If lock is denied, dragging still works. Passive cursor motion must not pan.
+  try { canvas.requestPointerLock()?.catch(lockFailed) }
+  catch { lockFailed() }
 }
+function lockFailed(){dragOnly=true;updateMode()}
+document.addEventListener('pointerlockerror',lockFailed);
 $('lookTip').onclick=beginLook;
 canvas.addEventListener('click',e=>{
   if(!locked()&&!dragged&&!touchTap&&e.pointerType!=='touch')beginLook();
 });
 document.addEventListener('pointerlockchange',()=>{
   if(locked() && (mode==='map'||$('shot').open)){document.exitPointerLock();return}
-  freeLook=false;stopInput();updateMode();
+  dragOnly=false;stopInput();updateMode();
 });
 document.addEventListener('mousemove',e=>{
-  if ((locked() || (freeLook && e.target===canvas)) && mode!=='map' && !$('shot').open)
+  if (locked() && mode!=='map' && !$('shot').open)
     look(e.movementX,e.movementY);
 });
 // Prefer native full screen. When rotation is unavailable (including in-app

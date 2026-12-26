@@ -59,7 +59,7 @@ def pack(scene, project):
     nv = nf = 0
 
     def glazing(obj):
-        return obj.name == '果壳咖啡｜玻璃与栏板'
+        return obj.name == '果壳咖啡｜玻璃与栏板' or obj.name.startswith('门廊透明板｜')
 
     for file, name, collection in sorted(assets, key=lambda item: item[0]):
         start = nf

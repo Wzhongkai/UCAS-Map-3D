@@ -106,7 +106,7 @@ body.sideways dialog{inset:50% auto auto 50%;margin:0;transform:translate(-50%,-
 <div id="roamInfo"><strong id="departure"></strong><button id="lookTip"></button><button id="reset" aria-label="回到出发点" title="回到出发点 (R)"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg></button></div>
 <div id="touch"><div id="stick" aria-label="拖动控制移动"><i></i></div><button class="touchBtn" id="sink">下降</button><button class="touchBtn" id="rise">跳跃</button></div>
 <section class="card"><small id="kind">中国科学院大学</small><h2 id="title">全校总览</h2><code id="path">campus.blend</code>
-<div><button id="isolate" hidden>只看此模型</button> <button id="home" hidden>回到全校</button></div></section>
+<div><button id="court" hidden>走进内院</button> <button id="isolate" hidden>只看此模型</button> <button id="home" hidden>回到全校</button></div></section>
 <button id="bearing" title="恢复正北方向" aria-label="恢复正北方向"><svg viewBox="0 0 40 40"><text x="20" y="10" text-anchor="middle" font-size="11" font-weight="700" fill="#24463d">N</text><path d="M20 12 13 29 20 26 27 29Z" fill="#b65536"/><path d="M20 26 13 29 20 36 27 29Z" fill="#b7c5bd"/></svg></button>
 <div class="controls"><button id="plus" class="zoom" aria-label="放大">+</button><button id="minus" class="zoom" aria-label="缩小">−</button><hr><button id="vertical">俯视</button><button id="trees">隐藏树列</button></div>
 <div id="status" role="status">正在载入校园模型…</div>
@@ -135,7 +135,15 @@ const data=%%DATA%%, $=id=>document.getElementById(id), canvas=$('map'), search=
 const quick=[['全校',''],['图书馆','library'],['教一','teaching-01'],['国科大桥','ucas-bridge'],['体育中心','sports-center'],['科艺楼','science-and-art'],['三四食堂','canteens-03-04'],['果壳隧道','underpass']];
 const groups={academic:'教学科研',sports:'文体场馆',housing:'宿舍公寓',dining:'餐饮',annex:'附属建筑',services:'校园服务',grounds:'场地景观',gates:'校门与围墙',landmarks:'地标',transport:'交通'};
 let curr=null,alone=false,trees=true,center=[145,-60,0],span=1600,yaw=.65,pitch=.9,draw=()=>{},pending=false;
-const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),findFile=code=>list.find(i=>i.file.endsWith('/'+code+'.blend'));
+let entrance='';
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+// Several approach points can share one Blender file.
+const approaches=new Map([
+ ['administration',{file:'conference-center',title:'行政办公楼'}],
+ ['library-court',{file:'library',title:'图书馆内院'}]
+]);
+const findFile=code=>list.find(i=>i.file.endsWith('/'+(approaches.get(code)?.file||code)+'.blend'));
+const placeTitle=()=>approaches.get(entrance)?.title||curr?.name;
 function paint(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;draw()})}}
 function axes(){
  let a=Math.sin(yaw),b=Math.cos(yaw),h=Math.sin(pitch),d=Math.cos(pitch);
@@ -145,11 +153,13 @@ function fit(){
  const ratio=canvas.clientWidth/canvas.clientHeight||1;
  const [r,u]=axes();
  const fitBox=size=>Math.max(size.reduce((n,x,i)=>n+x*Math.abs(r[i]),0),ratio*size.reduce((n,x,i)=>n+x*Math.abs(u[i]),0));
- if(curr){span=Math.max(12,fitBox(curr.size)*1.32)}
+ if(entrance==='library-court')span=fitBox([43,52,13])*1.18;
+ else if(curr){span=Math.max(12,fitBox(curr.size)*1.32)}
  else span=Math.max(1490,1120*ratio);
 }
 function updateUI(){
- $('title').textContent=curr?curr.name:'全校总览';
+ $('title').textContent=placeTitle()||'全校总览';
+ $('court').hidden=!curr?.file.endsWith('/library.blend');
  $('kind').textContent=curr?groups[curr.file.split('/')[1]]:'中国科学院大学';
  $('path').textContent=curr?curr.file:'campus.blend';
  $('isolate').hidden=$('home').hidden=!curr;
@@ -159,25 +169,34 @@ function updateUI(){
  $('trees').textContent=trees?'隐藏树列':'显示树列';$('trees').disabled=alone;
  $('vertical').textContent=pitch>1.56?'斜视':'俯视';paint()
 }
-function go(item,forceMap=false,keepHash=false){
+function go(item,forceMap=false,keepHash=false,door=''){
  const previous = forceMap || !item ? 'map' : mode;
  if(mode!=='map')unlock();
  mode='map';mapMoved=mapZoomed=false;poseFrame=0;replay=false;
  curr=item||null;alone=false;
+ entrance=approaches.has(door) && curr?.file.endsWith('/'+approaches.get(door).file+'.blend') ? door : '';
  if(curr){
   center=curr.origin.map((v,i)=>v+curr.size[i]*.5);
   yaw=curr.file.includes('science-and-art')?1.06:curr.file.includes('sports-center')?-1.17:curr.file.includes('teaching-01.')?2.87:-.52;
   pitch=.67;
+  if(curr.file.endsWith('/library.blend')){yaw=-Math.PI/2+.006337;pitch=.41}
+  if(entrance==='library-court'){center=[-65,-208.86,11];yaw=1.50;pitch=1.24}
   if(curr.file.endsWith('/guoke-cafe.blend')){pitch=.34;yaw=2.89}
   if(curr.file.endsWith('/field-station.blend')){pitch=.56;yaw=2.22}
   if(curr.file.endsWith('/clock-tower.blend')){pitch=.24;yaw=-2.57}
+  if(curr.file.endsWith('/conference-center.blend')){pitch=.48;yaw=entrance?2.94:-2.94}
+  if(curr.file.startsWith('models/gates/')&&!curr.file.endsWith('/perimeter.blend')){
+    if(keyOf(curr)==='main')center[1]=-209.4;
+    const gateYaw={'main':-Math.PI/2,'west-north-01':-1.74,'west-north-02':-2.14,'east-north':-1.28,'east-southwest':.84};
+    pitch=.39;yaw=gateYaw[keyOf(curr)]??yaw;
+  }
   if(curr.file.includes('underpass')){alone=true;pitch=.85;yaw=.06}
   if(curr.file.includes('trees-'))trees=true;
  }else{center=[165,-65,0];yaw=.69;pitch=.88}
  fit();updateMode();results.hidden=true;search.value='';search.blur();
  if(previous!=='map')setMode(previous);
  if(!keepHash&&(location.protocol==='https:'||location.protocol==='http:')){
-  const anchor=curr?'#'+curr.file.split('/').pop().replace('.blend',''):'';
+  const anchor=curr?'#'+keyOf(curr):'';
   if(location.hash!==anchor)history.replaceState(null,'',location.pathname+location.search+anchor)
  }
 }
@@ -188,16 +207,21 @@ for(const [label,code] of quick){
 function filter(){
  const term=search.value.toLowerCase().trim();results.replaceChildren();
  for(const item of list){
-  const extras={'canteens-03-04':'三食堂 四食堂','science-and-art':'科艺楼 科学与艺术大厦','teaching-01':'一教 教学楼一','teaching-03':'三教','teaching-02':'二教','auditorium':'报告厅','underpass':'地下通道','post-bridge':'快递站','sports-center':'游泳池'};
+  const extras={'canteens-03-04':'三食堂 四食堂','science-and-art':'科艺楼 科学与艺术大厦','teaching-01':'一教 教学楼一','library':'图书馆内院 图书馆中庭 图书馆内庭 图书馆回廊','teaching-02':'二教','auditorium':'报告厅','underpass':'地下通道','post-bridge':'快递站','sports-center':'游泳池'};
   const key=item.file.split('/').pop().split('.')[0];
   extras['guoke-cafe']='果壳+咖啡 果壳咖啡书吧 学园一北侧附翼 guoke cafe';
   extras['sino-danish-center']='中丹大楼 中丹楼 中丹中心 中丹学院 中丹科教中心 sdc';
   extras['field-station']='观测站 研究站 生态站 怀柔生态系统综合观察研究站';
   extras['clock-tower']='钟楼 明德钟楼 明德钟塔';
-  if(!(item.name+' '+item.file+' '+(extras[key]||'')).toLowerCase().includes(term))continue;
+  extras['teaching-03']='三教 教学楼三 第三教学楼 实验楼 教学实验楼 西实验楼';
+  extras['conference-center']='行政楼 行政办公楼 administration.blend 国际会议中心 会议楼 客房楼';
+  const gates=item.file.startsWith('models/gates/') && key!=='perimeter' ? '校门 大门 '+(key==='main'?'西区南门 西区大门':key==='east-north'?'东区大门 东区正门':'') : '';
+  if(!(item.name+' '+item.file+' '+(extras[key]||'')+' '+gates).toLowerCase().includes(term))continue;
   const row=document.createElement('button'),path=document.createElement('code');
-  row.textContent=item.name;path.textContent=item.file;row.append(path);
-  row.onclick=()=>go(item);results.append(row)
+  const door=key==='conference-center'&&/行政|办公|admin/.test(term)?'administration':
+    key==='library'&&/内院|中庭|内庭|回廊/.test(term)?'library-court':'';
+  row.textContent=approaches.get(door)?.title||item.name;path.textContent=item.file;row.append(path);
+  row.onclick=()=>go(item,false,false,door);results.append(row)
  }
  if(!results.childElementCount){let p=document.createElement('p');p.textContent='没有匹配的模型，换个关键词试试。';results.append(p)}
  results.hidden=false;
@@ -205,6 +229,7 @@ function filter(){
 search.oninput=search.onfocus=filter;
 search.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape'){results.hidden=true;search.blur()}};
 document.addEventListener('pointerdown',e=>{if(!$('find').contains(e.target))results.hidden=true});
+$('court').onclick=()=>{go(curr,true,false,'library-court');setMode('walk')};
 $('home').onclick=()=>go(null);$('isolate').onclick=()=>{changeView();alone=!alone;updateUI()};
 $('trees').onclick=()=>{changeView();trees=!trees;updateUI()};
 $('vertical').onclick=()=>{changeView();pitch=pitch>1.56?.78:Math.PI/2;updateUI()};
@@ -226,12 +251,12 @@ canvas.ondblclick=e=>{if(mode!=='map')return;pan(canvas.clientWidth/2-e.offsetX,
 let fingers=new Map(),dragged=false,touchTap=false;
 canvas.onpointerdown=e=>{
  touchTap=e.pointerType==='touch';
- if(locked()||freeLook)return;
+ if(locked())return;
  dragged=false;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
  fingers.set(e.pointerId,screenDelta(e.clientX,e.clientY))
 };
 canvas.onpointermove=e=>{
- let pt=fingers.get(e.pointerId);if(!pt||locked()||freeLook)return;
+ let pt=fingers.get(e.pointerId);if(!pt||locked())return;
  const [x,y]=screenDelta(e.clientX,e.clientY);
  let dx=x-pt[0],dy=y-pt[1];
  if(Math.abs(dx)+Math.abs(dy)>1)dragged=true;
@@ -351,7 +376,7 @@ async function boot(){
   $('bearing').firstChild.style.transform='rotate('+(flat?Math.atan2(-Math.sin(yaw),Math.cos(yaw)*Math.sin(pitch)):-yaw)+'rad)';
   return [vx,canvas.height-vy-h,w,h];
  };
- const fromAddress=()=>{if(!restorePhoto())go(findFile(location.hash.slice(1))||null,true)};
+ const fromAddress=()=>{const key=location.hash.slice(1);if(!restorePhoto())go(findFile(key)||null,true,false,key)};
  $('modes').hidden=$('photo').hidden=false;updateScreen();
  window.addEventListener('hashchange',fromAddress);fromAddress();$('status').hidden=true
 }

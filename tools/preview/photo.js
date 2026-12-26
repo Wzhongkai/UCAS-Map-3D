@@ -18,8 +18,11 @@ function restorePhoto() {
      Math.abs(a)>6.29||Math.abs(b)>1.571||width<4||width>16000||ratio<.05||ratio>20||
      ![0,1].includes(show)||![0,1].includes(only)||(args[11]&&!item))return false;
   if($('shot').open)$('shot').close();
-  go(item,true,true);
-  if(args[1]!=='map')setMode(args[1]);
+  go(item,true,true,args[11]);
+  // Older shared shots can be outside today's walking boundary. Retain their
+  // exact framing as a camera view, without spawning a walker beyond the wall.
+  const outside=args[1]==='walk'&&!world.inside(x,y,z-eye);
+  if(args[1]!=='map')setMode(outside?'fly':args[1]);
   if(mode==='walk')putBody(x,y,z-eye);
   center=[x,y,z];yaw=a;pitch=b;span=width;trees=!!show;alone=!!only&&!!curr&&mode==='map';
   poseFrame=ratio;replay=true;updateMode();
@@ -58,7 +61,7 @@ async function takePhoto() {
   const model=surfaceImage(w,h);
   model.drawImage(canvas,x,y,w,h,0,0,w,h);
   const compass=((yaw*180/Math.PI%360)+360)%360;
-  const locationName=curr?.name || (mode==='map'?'雁栖湖校区':'校园漫游');
+  const locationName=placeTitle() || (mode==='map'?'雁栖湖校区':'校园漫游');
   const info=[locationName,modeLabels[mode],(mode==='map'?'中心':'机位')+' XYZ ('+center.map(v=>v.toFixed(2)).join(', ')+') 米',
     '朝向 '+compass.toFixed(1)+'°','仰角 '+(-pitch*180/Math.PI).toFixed(1)+'°',
     mode==='map'?'画幅宽 '+span.toFixed(1)+' 米':'垂直视角 64°'].join(' · ');

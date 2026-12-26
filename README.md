@@ -27,12 +27,14 @@
 | 视角 | 操作 |
 | --- | --- |
 | 1 · 总览 | 左键旋转，右键平移，滚轮缩放。手机上可单指旋转、双指缩放。 |
-| 2 · 摄像机 | WASD 自由飞行，空格或 E 上升，Q 下降，按住 Shift 加速。 |
+| 2 · 摄像机 | WASD 保持高度平移，鼠标控制朝向和俯仰。空格或 E 上升，Q 下降，按住 Shift 加速。 |
 | 3 · 人物 | WASD 前后左右移动，空格跳跃，按住 Shift 奔跑。可走上[教一北院台阶](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-01)，也可沿[国科大桥](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#ucas-bridge)过桥。 |
 
-漫游时点击画面后移动鼠标环视，Esc 释放鼠标，也可以直接拖动。V 在人物与摄像机之间切换，R 回到出发点。人物模式根据模型表面判断地面、台阶和墙体，树列不参与碰撞。部分建筑只有外立面，卡住时可用 R 复位。
+漫游时点击画面后移动鼠标环视，Esc 释放鼠标。浏览器不支持锁定鼠标时，按住拖动即可环视。V 在人物与摄像机之间切换，R 回到出发点。人物模式根据模型表面判断地面、台阶和墙体，树列不参与碰撞。校界设有人物空气墙，往返东西区可走国科大桥或果壳隧道。摄像机仍可飞越校界。部分建筑只有外立面，卡住时可用 R 复位。
 
-**手机横屏**　直接把手机横过来，或在竖屏时点「横屏」。如果浏览器无法自动旋转，网页会自行切换为横向布局。左手推摇杆移动，右手滑动画面转向，点「跳跃」或按住「上升」「下降」。点「拍照」可保存当前构图。横屏漫游时点「总览」可重新搜索地点。
+**逛图书馆**　在[图书馆总览](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#library)点「走进内院」，可沿上层回廊绕露天中庭一圈。从广场出发也可走大台阶下左右两侧的通道，在下层汇到南侧唯一的内梯，再上到回廊。
+
+**手机横屏**　直接把手机横过来，或在竖屏时点「横屏」。如果浏览器无法自动旋转，网页会自行切换为横向布局。左手推摇杆移动，摄像机保持当前高度，右手滑动画面转向，点「跳跃」或按住「上升」「下降」。点「拍照」可保存当前构图。横屏漫游时点「总览」可重新搜索地点。
 
 **用实景照片帮助修正模型**
 
@@ -55,14 +57,14 @@ blender -b --factory-startup --disable-autoexec campus.blend --python-exit-code 
 
 ## 目录
 
-总布局负责位置、朝向、相机和全局光照。`models/` 下有 153 个子文件，包含独立建筑、相连的建筑群和场地设施。文件名采用小写英文和连字符，楼号用两位数字，Blender 集合保留中文名。
+总布局负责位置、朝向、相机和全局光照。`models/` 下有 152 个子文件，包含独立建筑、相连的建筑群和场地设施。文件名采用小写英文和连字符，楼号用两位数字，Blender 集合保留中文名。
 
 | 目录 | 文件数 | 内容 |
 | --- | ---: | --- |
 | [academic](models/academic/) | 12 | 图书馆、教一至教三、学园一至四、科研楼 |
 | [sports](models/sports/) | 5 | 体育中心、学生礼堂、羽毛球馆、运动场等 |
 | [dining](models/dining/) | 5 | 一至五食堂、果壳咖啡与书吧 |
-| [services](models/services/) | 15 | 国际会议中心、行政楼、校医院、邮政与快递站等 |
+| [services](models/services/) | 14 | 国际会议中心、行政楼、校医院、邮政与快递站等 |
 | [housing](models/housing/) | 25 | 学生公寓、教职工宿舍 |
 | [landmarks](models/landmarks/) | 3 | 钟塔、纪念灯塔与书吧、升旗台 |
 | [gates](models/gates/) | 6 | 各校门与校园围墙 |
@@ -81,11 +83,16 @@ blender -b --factory-startup --disable-autoexec campus.blend --python-exit-code 
 | [怀柔生态系统综合观测研究站](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#field-station)在学园一西侧，独立于学园一和咖啡店 | [field-station.blend](models/academic/field-station.blend) |
 | 三食堂、四食堂和拱形玻璃连廊 | [canteens-03-04.blend](models/dining/canteens-03-04.blend) |
 | 科学与艺术大楼及荣誉塔 | [science-and-art.blend](models/academic/science-and-art.blend) |
-| 国际会议中心、报告厅和两座客房楼 | [conference-center.blend](models/services/conference-center.blend) |
+| [国际会议中心](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#conference-center)、[行政办公楼](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#administration)、报告厅和两座客房楼 | [conference-center.blend](models/services/conference-center.blend) |
+| [图书馆](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#library)大台阶、[露天内院](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#library-court)及上下层回廊。选中图书馆后可点「走进内院」 | [library.blend](models/academic/library.blend) |
+| [教三楼与西实验楼](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#teaching-03)共用一个文件，保留各自的入口 | [teaching-03.blend](models/academic/teaching-03.blend) |
+| 体育中心和学生礼堂之间的树池、步道与广场 | [sports-plaza.blend](models/grounds/sports-plaza.blend) |
 | 教一楼的门、院内台阶和立面 | [teaching-01.blend](models/academic/teaching-01.blend) |
 | 教一北院步道与西侧花园 | [北院步道](models/grounds/teaching-01-court.blend) · [西侧花园](models/grounds/teaching-01-garden.blend) |
 | 果壳隧道内的车道、两侧人行道及出入口 | [underpass.blend](models/transport/underpass.blend) |
 | 隧道上方公路 | [external-roads.blend](models/transport/external-roads.blend) |
+
+[西区正门](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#main)的校名石两侧各有一条车道和一座人行雨棚。[东区北门](https://wzhongkai.github.io/UCAS-Map-3D/preview.html#east-north)与它隔路相望。西区北一门、北二门和东区西南门的门房、围栏和出入口造型仍需近照核对。
 
 ## 一起完善校园
 
@@ -103,4 +110,5 @@ blender -b --factory-startup --disable-autoexec campus.blend --python-exit-code 
 - 仓库保留 [MIT 许可证](LICENSE)。地图、地形、学校标识等第三方内容的来源与许可单列如下。
 - 建筑与路网参考 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，数据采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。部分未命名附属建筑保留了轮廓编号的末六位。
 - 地形参考 [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/)。Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA, all rights reserved.
+- 建筑外观与门区参考[设计院雁栖湖校区项目](https://www.adcas.cn/productinfo/3329817.html)、[野外研究站项目](https://www.adcas.cn/productinfo/3329858.html)、[西区校门近景](https://www.bilibili.com/video/BV1ESgz6BEZa/?t=6)及[东区校门视角](https://www.bilibili.com/video/BV1SYQbYeEgZ/?p=2&t=528)。局部高差与尺寸来自目测估计。
 - 通用材质与环境光来自 [Poly Haven](https://polyhaven.com/license)（CC0）。校园信息参考[校方导览](https://www.ucas.ac.cn/xxgk/xydy/yqhxq/f2477d57aa1e41158232b989ea7a1518.htm)和[学校标识资源](https://www.ucas.ac.cn/zyxz/317e89147f454990bb5cf8df9724e1d8.htm)。本项目为非官方校园模型。
