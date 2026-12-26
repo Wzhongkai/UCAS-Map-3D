@@ -41,7 +41,9 @@ function campusWorld(items, vertices, indices) {
     [922.6,-638.4],[957.9,-645.4],[945.9,-705.7],[932.8,-759.1],[930.2,-761.3],[579.5,-758.2],
     [509.5,-759.4],[366.2,-758.6],[359.5,-763.5],[347.5,-746.5],[354.5,-741.5],[356.2,-736],
     [298.4,-400.4],[290.9,-400.3],[288.3,-372.7],[292.2,-372.9],[290.8,-345.4],[271,-222],
-    [262.5,-223],[257.8,-191],[266,-190],
+    [262.5,-223],
+    // Include the south pedestrian canopy and its flush approach, up to the outer kerb.
+    [259.9,-207],[251.25,-207],[251.25,-202.05],[259.45,-202.05],[257.8,-191],[266,-190],
   ];
   // The staff residences form a detached site. Its walk limits are approximate,
   // based on the building footprints plus space for the south-facing viewpoints.
