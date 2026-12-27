@@ -341,7 +341,7 @@ async function boot(){
  precision highp float;
  layout(location=0) in uvec4 a;
  uniform vec3 origin,extent,target,across,up,depth;
- uniform float farPlane;
+ uniform float farPlane,nearPlane;
  out vec3 color;out vec3 point;
  void main(){
    point=(origin-target)+extent*(vec3(a.xyz)/65535.);
@@ -349,17 +349,35 @@ async function boot(){
    color=vec3(float(bits>>11u)/31.,float((bits>>5u)&63u)/63.,float(bits&31u)/31.);
    vec2 screen=vec2(dot(point,across),dot(point,up));
    float z=dot(point,depth);
-   const float n=.09;
+   float n=nearPlane;
    gl_Position=farPlane>0. ? vec4(screen,((farPlane+n)*z-2.*n*farPlane)/(farPlane-n),z)
                            : vec4(screen,z,1.);
  }`);
  shader(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
  in vec3 color;in vec3 point;out vec4 pixel;uniform float fogRange;
+ uniform highp sampler2DShadow sunlight;
+ uniform vec4 sunPatch;
+ uniform vec3 target;
+ float inSun(vec3 p, vec3 normal, float diffuse){
+   if(sunPatch.z==0. || diffuse<=.01) return 1.;
+   // Use a small surface offset to prevent self-shadowing on sloping roads.
+   p+=normal*(.012+sunPatch.w*(1.-diffuse)*1.7);
+   vec2 uv=(p.xy+vec2(.44,.37)/.81*p.z-sunPatch.xy)*sunPatch.z+.5;
+   float fade=smoothstep(.39,.49,max(abs(uv.x-.5),abs(uv.y-.5)));
+   if(fade>=1.) return 1.;
+   float z=.5-(p.z+.018+sunPatch.w*.24)/512.;
+   vec2 h=vec2(.56,-.56)*sunPatch.w*sunPatch.z;
+   float lit=texture(sunlight,vec3(uv+h.xx,z))+texture(sunlight,vec3(uv+h.xy,z))+
+             texture(sunlight,vec3(uv+h.yx,z))+texture(sunlight,vec3(uv+h.yy,z));
+   return mix(.25*lit,1.,fade);
+ }
  void main(){
    vec3 normal=normalize(cross(dFdx(point),dFdy(point)));
-   float light=.695+.145*normal.z+.30*max(dot(normal,normalize(vec3(-.44,-.37,.81))),0.);
-   vec3 rgb=color*light*vec3(1.035,1.,.96);
+   float diffuse=max(dot(normal,normalize(vec3(-.44,-.37,.81))),0.);
+   float lit=inSun(target+point,normal,diffuse);
+   vec3 ambient=vec3(.65,.685,.72)+.105*normal.z;
+   vec3 rgb=color*(ambient+vec3(.42,.35,.275)*diffuse*lit);
    if(fogRange>0.) {
      float fog=length(point)/fogRange;
      rgb=mix(rgb,vec3(.888,.922,.925),smoothstep(.045,1.,fog));
@@ -369,7 +387,7 @@ async function boot(){
  gl.linkProgram(prog);
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);
- const loc=Object.fromEntries(['origin','extent','target','across','up','depth','farPlane','fogRange'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+ const loc=Object.fromEntries(['origin','extent','target','across','up','depth','farPlane','nearPlane','fogRange'].map(n=>[n,gl.getUniformLocation(prog,n)]));
  const text=$('payload').textContent.trim();
  const bin=atob(text),bytes=new Uint8Array(bin.length);
  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -385,6 +403,7 @@ async function boot(){
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
  world=campusWorld(list,new Uint16Array(v.buffer),index);
  gl.enable(gl.DEPTH_TEST);gl.clearColor(.852,.889,.873,1.);
+ const sunlight=makeSunlight(gl,list,prog);
  draw=()=>{
   let w=canvas.clientWidth,h=canvas.clientHeight,px=Math.min(devicePixelRatio||1,mode==='map'?1.65:1.35);
   if(!w||!h)return;
@@ -392,6 +411,8 @@ async function boot(){
   w=canvas.width;h=canvas.height;
   if(poseFrame) {w=Math.min(w,Math.round(h*poseFrame));h=Math.min(h,Math.round(w/poseFrame))}
   const vx=Math.floor((canvas.width-w)/2), vy=Math.floor((canvas.height-h)/2);
+  gl.useProgram(prog);
+  sunlight(center,mode==='map'?Math.max(span,span*h/w):0,trees,alone);
   gl.viewport(vx,vy,w,h);
   if(poseFrame)gl.clearColor(.09,.15,.14,1.);else gl.clearColor(.852,.889,.873,1.);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -405,6 +426,7 @@ async function boot(){
   // One perspective depth scale for the near scene and the distant hills.
   // Keep the terrain under distant tree belts visible without drawing faraway buildings.
   gl.uniform1f(loc.farPlane,flat?0:4800);
+  gl.uniform1f(loc.nearPlane,mode==='fly'?Math.min(1.,Math.max(.13,(center[2]-32)*.02)):.13);
   gl.uniform3fv(loc.target,center);
   gl.uniform3fv(loc.across,r.map(x=>x*(flat?2/span:focal/aspect)));
   gl.uniform3fv(loc.up,u.map(x=>x*(flat?2*aspect/span:focal)));
