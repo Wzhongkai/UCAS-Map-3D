@@ -71,7 +71,8 @@ def pack(scene, project):
     for file, name, collection, distant in sorted(assets, key=lambda item: item[0]):
         start = nf
         glass_count = 0
-        positions, colors = [], []
+        positions, colors, parts = [], [], []
+        offset = 0
         for obj in sorted(collection.all_objects, key=glazing):
             if distant and not obj.name.startswith('远景轻量｜'):
                 continue
@@ -86,11 +87,10 @@ def pack(scene, project):
             transform = worlds[obj]
             positions.append(p @ transform[:3, :3].T + transform[:3, 3])
             colors.append(c)
-            faces.append(f + nv)
+            parts.append(f + offset)
             if glazing(obj):
                 glass_count += len(f)
-            nv += len(p)
-            nf += len(f)
+            offset += len(p)
         if not positions:
             raise ValueError(f'No visible mesh in {file}. Check the linked collection.')
         points = np.concatenate(positions)
@@ -101,7 +101,26 @@ def pack(scene, project):
         record = np.empty((len(points), 4), dtype='<u2')
         record[:, :3] = np.rint((points - low) / span * 65535)
         record[:, 3] = np.concatenate(colors)
+        # Quantization can collapse narrow faces, even on valid Blender meshes.
+        # Test in integer space before building draw ranges and collision geometry.
+        local = np.concatenate(parts).reshape(-1, 3)
+        a, b, c = record[local, :3].astype(np.int64).transpose(1, 0, 2)
+        valid = np.any(np.cross(b - a, c - a), axis=1)
+        if not np.any(valid):
+            raise ValueError(f'All faces collapsed while packing {file}')
+        if glass_count:
+            # Transparent triangles are sorted last, and counts are in indices.
+            glass_count = 3 * int(np.sum(valid[-(glass_count // 3):]))
+        local = local[valid].ravel()
+        used = np.zeros(len(record), dtype=bool)
+        used[local] = True
+        if not used.all():
+            local = np.cumsum(used, dtype=np.uint32)[local] - 1
+            record = record[used]
         vertices.append(record)
+        faces.append(local + nv)
+        nv += len(record)
+        nf += len(local)
         items.append(dict(name=name, file=file, start=start, count=nf - start,
                           origin=[round(float(x), 5) for x in low],
                           size=[round(float(x), 5) for x in span]))

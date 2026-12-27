@@ -9,7 +9,7 @@ const keyOf = item => item ? (item===curr && entrance) || item.file.split('/').p
 const presets = {
   // Start X,Y, aim X,Y, target height above ground, optional upper limit on floor Z.
   '': [124,-168,111,-129,21],
-  'clock-tower': [135.5,-162,111,-129,19,7.5],
+  'clock-tower': [128.7,-158.2,111,-129,18.5,7.5],
   'library': [22,-209.41,-26.10,-209.11,9],
   'library-court': [-48.80417,-213.96306,-65.61,-220.85,-2.2,11],
   'teaching-01': [67,-179.5,36,-136,10,7.3],
@@ -29,7 +29,7 @@ const presets = {
   'conference-center': [75.91,-258,75.91,-283.4,7.7],
   'administration': [0,-257,0,-280,7],
   'canteen-05': [-195,65,-191,83,4.6],
-  'canteen-01': [-18,344,-29.5,368,5.4,2],
+  'canteen-01': [-35.8,347,-28.7,368.5,5.6,1.4],
   'badminton-hall': [-32.88,329.3,-44.7,327.66,3.12,2],
   'fitness-workshop': [2.6,309,1.1,322.7,2.45,2],
   'ucas-bridge': [113,-71.66,245,-49.8,1.6,8],
@@ -48,7 +48,59 @@ const presets = {
   'west-north-01': [78.74,364.78,72.94,364.07,1.6],
   'west-north-02': [-67.93,689,-72.95,686.1,1.6],
   'east-southwest': [355.05,-753.65,359.75,-750.23,1.6],
-  'east-north': [289,-206.8,268.54,-198.4,1.9]
+  'east-north': [289,-206.8,268.54,-198.4,1.9],
+  // Check these approaches at street level. Nearby buildings, roofs and the campus
+  // boundary can block a point picked from the south edge of a bounding box.
+  'college-01': [-54.75,78.93,-5.79,127.88,8.02,4.03],
+  'college-02': [67.97,42.62,49.6,46.3,4.65,4.05],
+  'college-03': [466.4,-613.67,441.65,-553.9,9.56,-2.75],
+  'college-04': [469.75,-704.77,456.25,-636.94,7.99,-1.05],
+  'teaching-02': [409.84,-318.76,400.73,-272.96,7.56,0.27],
+  '5g-field': [81.07,113.52,56.82,123.57,2.69,2.19],
+  'astronomy-storage': [-311.85,-76.16,-297.74,-82.01,0.8,11.23],
+  'east-502202': [471.14,-389,488.44,-406.31,0.85,0.23],
+  'east-502203': [302.01,-353.55,298.77,-369.84,0.86,4.14],
+  'east-502204': [311.06,-343.96,291.42,-352.09,1.27,3.73],
+  'east-712075': [780.06,-484.9,770.77,-507.33,0.82,-2.52],
+  'east-field-building': [839.21,-756.35,869.49,-750.33,0.97,-3.13],
+  'east-two-storey': [410.61,-235.82,441.08,-241.88,2.16,1.52],
+  'west-104863': [-514.98,-84.56,-490.43,-89.44,0.9,11.37],
+  'west-104864': [-553.33,-98.28,-528.13,-103.29,0.92,11.37],
+  'west-104865': [-537.06,-122.8,-557.95,-143.69,0.85,11.42],
+  'west-322749': [-471.13,-98.87,-483.77,-111.51,0.79,11.44],
+  'west-322750': [-469.02,-134.21,-482.72,-131.48,0.86,11.37],
+  'west-658918': [-104.4,573.45,-91.69,586.17,0.86,-1.11],
+  'west-690304': [-259.36,440.5,-248.42,466.91,0.87,-1.1],
+  'west-775538': [-515.07,-116.6,-538.81,-152.13,1.06,11.46],
+  'west-775539': [-490.91,-150.2,-456.76,-136.05,0.9,11.37],
+  'west-775540': [-446.87,-127.67,-435.59,-120.13,0.86,11.37],
+  'west-852248': [-504.44,-83.38,-534.53,-83.38,0.86,11.37],
+  'staff-08': [1089.08,529.53,1047.39,512.26,8.8,1.46],
+  'staff-09': [857.91,522.12,820.93,537.44,8.8,1.46],
+  'staff-11': [1068.54,643.08,1078.49,593.09,8.81,1.45],
+  'student-04': [758.28,-528.63,716.9,-536.86,9.18,-2.58],
+  'student-05': [-123.39,563.82,-83.57,547.32,9.19,-1.11],
+  'student-07': [-43.93,403.35,-37.1,430.3,5.7,-0.71],
+  'student-08': [566.82,-634.02,629.84,-621.48,9.56,-3.14],
+  'student-16': [538.62,-668.51,566.97,-640.16,8.8,-2.75],
+  'logistics': [-326.81,-17.56,-352.56,-34.77,0.95,9.63],
+  'student-center': [402.42,-62.86,438.89,-38.49,4.32,1.57],
+  'perimeter': [134.2,-186,151,-171,2.8,6.2],
+  'bridge-paths': [112.1,-92,124,-76,2,7.5],
+  'bridge-roads': [106,-104,108,-71.6,2.3,7.5],
+  'campus-paths': [-43.2,101.3,-8,101.3,1.6,9],
+  'furniture': [94,-180,85,-171,2,6.5],
+  'gate-paths': [295,-205.8,267,-202.2,1.5,3.6],
+  'lawns': [-136,35,-153,6,1.1,6.5],
+  'roads-core': [108,-53.3,101.55,-12,2.7,4.25],
+  'terrain': [41.5,-91,41.5,-68,2.5,4.4],
+  'trees-campus': [-88.5,407,-107,453,3,2],
+  'trees-core': [-43,100.5,-66,100.5,3.3,9.3],
+  'west-paths': [22,-209.41,-26,-209.1,1.8,6.6],
+  'fields': [-262,631,-298,663,1.8,2],
+  'campus-roads': [55,361.9,-36.4,347.8,2.7,2],
+  'external-roads': [152.05,-154,184,-159,2.6,7.3],
+  'water': [-480,-98,-510,-58,1.35,15]
 };
 
 // Fly views need a clear line of sight above the approach trees. The pedestrian
@@ -66,20 +118,21 @@ const aerial={
  'science-and-art':[308,-390,27,364,-374,10],
  'canteens-03-04':[492,-478,29,576,-462,8]
 };
+function approach(item) {
+  const spot = presets[keyOf(item)];
+  if (spot) return spot;
+  const [a,b,c] = item.origin, [w,h,k] = item.size;
+  const x = a+w/2, y = b+h/2;
+  const offset=Math.min(36,Math.max(w,h)*.38+5);
+  return [x,b-offset,x,y,Math.min(11,k*.38),c+5];
+}
 function startPoint(item) {
-  const key = keyOf(item);
   if (mapMoved && mode === 'map') {
     const [x,y] = center;
     const ground = world.landing(x,y);
     if (ground) return [x,y,ground[2],yaw,0];
   }
-  let spot = presets[key];
-  if (!spot) {
-    const [a,b,c] = item.origin, [w,h,k] = item.size;
-    const x = a+w/2, y = b+h/2;
-    const offset=Math.min(36,Math.max(w,h)*.38+5);
-    spot = [x,b-offset,x,y,Math.min(11,k*.38),c+5];
-  }
+  const spot = approach(item);
   const [x,y,tx,ty,tz,ceiling] = spot;
   for (const [u,v] of [[0,0],[2,0],[0,3],[-3,0],[0,-4],[6,4],[-5,-5],[12,0],[0,14]]) {
     const p = world.landing(x+u,y+v,ceiling) || world.landing(x+u,y+v);
@@ -138,9 +191,12 @@ function resetRoam() {
     const bridge = ['ucas-bridge','underpass'].includes(keyOf(curr));
     const gate = curr?.file.startsWith('models/gates/') && keyOf(curr)!=='perimeter';
     const court=keyOf(curr)==='library-court';
-    const lift = bridge ? 1.25 : court ? 2 : gate ? 3 : 18;
+    const aim = !mapMoved && curr && !entrance && !bridge && !gate && approach(curr);
+    const distance = aim && Math.hypot(aim[2]-x,aim[3]-y);
+    const lift = aim ? clamp(distance*.46,5,18) : bridge ? 1.25 : court ? 2 : gate ? 3 : 18;
     center[2]+=lift;
-    pitch = bridge ? .10 : court ? b+.12 : gate ? (keyOf(curr)==='main' ? .15 : .39) : Math.max(.08,b+.40);
+    pitch = aim ? Math.atan2(eye+lift-aim[4],distance) :
+      bridge ? .10 : court ? b+.12 : gate ? (keyOf(curr)==='main' ? .15 : .39) : Math.max(.08,b+.40);
   }
   paint();
 }
